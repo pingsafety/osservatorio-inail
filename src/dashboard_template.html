@@ -1,0 +1,3196 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Osservatorio Open Data INAIL · Messa in Sicurezza nei Luoghi di Lavoro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --inail-navy: #002D5C;
+      --inail-blue: #0B5ED7;
+      --inail-sky: #EBF4FF;
+      --safety-amber: #D97706;
+      --risk-red: #DC2626;
+      --emerald: #059669;
+      --indigo: #4F46E5;
+      --slate-900: #0F172A;
+      --slate-700: #334155;
+      --slate-500: #64748B;
+      --slate-300: #CBD5E1;
+      --slate-200: #E2E8F0;
+      --slate-100: #F1F5F9;
+      --slate-50: #F8FAFC;
+      --white: #FFFFFF;
+      --radius: 12px;
+      --shadow-sm: 0 1px 2px rgba(15,23,42,0.06);
+      --shadow-md: 0 4px 12px rgba(15,23,42,0.07);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--slate-100);
+      color: var(--slate-900);
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+    .mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace; }
+
+    /* Top Tricolor + Institutional Header */
+    .tricolor-bar {
+      height: 4px;
+      background: linear-gradient(90deg, #009246 0%, #009246 33.33%, #FFFFFF 33.33%, #FFFFFF 66.66%, #CE2B37 66.66%, #CE2B37 100%);
+    }
+    header {
+      background: var(--white);
+      border-bottom: 1px solid var(--slate-200);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: var(--shadow-sm);
+    }
+    .header-inner {
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+    .logo-link {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: flex-start;
+      text-decoration: none;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      transition: all 0.18s ease;
+    }
+    .logo-link:hover {
+      background: var(--inail-sky);
+      border-color: #BFDBFE;
+      transform: translateY(-1px);
+    }
+    .logo-link img {
+      height: 40px;
+      width: auto;
+      display: block;
+    }
+    .logo-caption {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--inail-blue);
+      letter-spacing: 0.02em;
+      margin-top: 2px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .brand-divider {
+      width: 1px;
+      height: 44px;
+      background: var(--slate-200);
+    }
+    .title-block h1 {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--inail-navy);
+      letter-spacing: -0.02em;
+    }
+    .title-block p {
+      font-size: 12px;
+      color: var(--slate-500);
+      margin-top: 2px;
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .badge-live {
+      background: #ECFDF5;
+      color: #065F46;
+      border: 1px solid #A7F3D0;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .badge-live .dot {
+      width: 7px; height: 7px; border-radius: 50%; background: var(--emerald);
+    }
+    .btn {
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--slate-300);
+      background: var(--white);
+      color: var(--slate-700);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+    .btn:hover { background: var(--slate-50); border-color: var(--inail-navy); color: var(--inail-navy); }
+    .btn-primary {
+      background: var(--inail-navy);
+      border-color: var(--inail-navy);
+      color: var(--white);
+    }
+    .btn-primary:hover { background: #003E7E; border-color: #003E7E; color: var(--white); }
+
+    .badge-indep {
+      background: #FFFBEB;
+      color: #92400E;
+      border: 1px solid #FCD34D;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+    .disclaimer-strip {
+      background: #FFFBEB;
+      border: 1px solid #FDE68A;
+      border-left: 4px solid #D97706;
+      border-radius: 10px;
+      padding: 10px 16px;
+      margin-bottom: 16px;
+      font-size: 12px;
+      color: #78350F;
+      line-height: 1.45;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .disclaimer-strip strong { color: #451A03; }
+    .title-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 20px 24px 48px;
+    }
+
+    /* Filter Panel */
+    .filter-card {
+      background: var(--white);
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 18px;
+    }
+    .preset-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-bottom: 14px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--slate-200);
+    }
+    .preset-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--slate-500);
+      margin-right: 4px;
+    }
+    .preset-btn {
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--slate-200);
+      background: var(--slate-50);
+      color: var(--slate-700);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .preset-btn:hover { border-color: var(--inail-blue); color: var(--inail-blue); background: var(--inail-sky); }
+    .preset-btn.active {
+      background: var(--inail-navy);
+      border-color: var(--inail-navy);
+      color: var(--white);
+    }
+
+    .filters-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+      gap: 14px 18px;
+      align-items: start;
+    }
+    .filter-group label.fg-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--slate-500);
+      margin-bottom: 7px;
+    }
+    .fg-mini-action {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--inail-blue);
+      cursor: pointer;
+      text-transform: none;
+      letter-spacing: 0;
+    }
+    .fg-mini-action:hover { text-decoration: underline; }
+    .pill-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+    #filterYears .pill { padding: 4px 7px; font-size: 11px; }
+    .pill {
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 5px 9px;
+      border-radius: 7px;
+      border: 1px solid var(--slate-200);
+      background: var(--white);
+      color: var(--slate-700);
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+    .pill:hover { border-color: var(--inail-blue); }
+    .pill.active {
+      background: var(--inail-sky);
+      border-color: var(--inail-blue);
+      color: var(--inail-navy);
+    }
+    select.f-select {
+      width: 100%;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--slate-300);
+      background: var(--white);
+      color: var(--slate-900);
+      outline: none;
+    }
+    select.f-select:focus { border-color: var(--inail-blue); box-shadow: 0 0 0 3px rgba(11,94,215,0.12); }
+
+    /* ATECO Multi-Select Popover */
+    .ateco-wrapper { position: relative; }
+    .ateco-trigger {
+      width: 100%;
+      text-align: left;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--slate-300);
+      background: var(--white);
+      color: var(--slate-900);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .ateco-trigger:hover { border-color: var(--inail-blue); }
+    .ateco-popover {
+      display: none;
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      width: 390px;
+      max-width: 92vw;
+      background: var(--white);
+      border: 1px solid var(--slate-300);
+      border-radius: 10px;
+      box-shadow: 0 12px 32px rgba(15,23,42,0.16);
+      z-index: 60;
+      padding: 12px;
+    }
+    .ateco-popover.open { display: block; }
+    .ateco-search {
+      width: 100%;
+      padding: 7px 10px;
+      border: 1px solid var(--slate-300);
+      border-radius: 7px;
+      font-size: 12px;
+      margin-bottom: 8px;
+      font-family: inherit;
+    }
+    .ateco-quick {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-bottom: 8px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--slate-200);
+    }
+    .ateco-quick button {
+      font-size: 10.5px;
+      padding: 3px 7px;
+      border-radius: 5px;
+      border: 1px solid var(--slate-200);
+      background: var(--slate-50);
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--slate-700);
+    }
+    .ateco-quick button:hover { background: var(--inail-sky); color: var(--inail-navy); border-color: var(--inail-blue); }
+    .ateco-list {
+      max-height: 240px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .ateco-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      padding: 4px 6px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    .ateco-item:hover { background: var(--slate-50); }
+    .ateco-item input { accent-color: var(--inail-navy); cursor: pointer; }
+
+    /* Active Filter Summary Strip */
+    .active-strip {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--slate-200);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 11.5px;
+      color: var(--slate-500);
+    }
+    .active-strip strong { color: var(--inail-navy); }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    @media (max-width: 1250px) { .kpi-grid { grid-template-columns: repeat(3, 1fr); } }
+    @media (max-width: 720px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+    .kpi-card {
+      background: var(--white);
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius);
+      padding: 15px 16px;
+      box-shadow: var(--shadow-sm);
+      position: relative;
+      overflow: hidden;
+    }
+    .kpi-card::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: var(--accent, var(--inail-navy));
+    }
+    .kpi-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--slate-500);
+      margin-bottom: 6px;
+    }
+    .kpi-value {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--slate-900);
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+    .kpi-sub {
+      font-size: 11.5px;
+      color: var(--slate-500);
+      margin-top: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .tag {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .tag-red { background: #FEF2F2; color: #B91C1C; }
+    .tag-amber { background: #FFFBEB; color: #B45309; }
+    .tag-green { background: #ECFDF5; color: #047857; }
+    .tag-blue { background: #EFF6FF; color: #1D4ED8; }
+    .tag-slate { background: #F1F5F9; color: #475569; }
+
+    /* Navigation Tabs */
+    .tabs-bar {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 18px;
+      border-bottom: 2px solid var(--slate-200);
+      overflow-x: auto;
+    }
+    .tab-btn {
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 11px 14px;
+      border: none;
+      background: transparent;
+      color: var(--slate-500);
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      margin-bottom: -2px;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+    .tab-btn:hover { color: var(--inail-navy); }
+    .tab-btn.active {
+      color: var(--inail-navy);
+      border-bottom-color: var(--inail-navy);
+      background: linear-gradient(180deg, transparent, rgba(0,45,92,0.04));
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* Insight Banner */
+    .insight-banner {
+      background: linear-gradient(135deg, #002D5C 0%, #0A4684 100%);
+      color: var(--white);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-md);
+    }
+    .insight-banner h3 {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: #93C5FD;
+      margin-bottom: 8px;
+    }
+    .insight-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 10px 18px;
+      list-style: none;
+    }
+    .insight-list li {
+      font-size: 12.5px;
+      line-height: 1.45;
+      background: rgba(255,255,255,0.09);
+      padding: 10px 12px;
+      border-radius: 8px;
+      border-left: 3px solid #FBBF24;
+    }
+    .insight-list li strong { color: #FDE68A; }
+
+    /* Chart Cards & Grids */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+    .grid-3-2 {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+    @media (max-width: 1020px) {
+      .grid-2, .grid-3-2 { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--white);
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+    }
+    .card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .card-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--slate-900);
+    }
+    .card-sub {
+      font-size: 11.5px;
+      color: var(--slate-500);
+      margin-top: 2px;
+    }
+    .chart-box {
+      position: relative;
+      height: 310px;
+      width: 100%;
+    }
+    .chart-box.tall { height: 370px; }
+    .chart-box.short { height: 270px; }
+
+    /* Correlation Controls & Heatmap */
+    .corr-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 14px;
+      padding: 12px;
+      background: var(--slate-50);
+      border-radius: 9px;
+      border: 1px solid var(--slate-200);
+    }
+    .corr-controls label {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--slate-700);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .corr-controls select {
+      font-family: inherit;
+      font-size: 12px;
+      padding: 5px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--slate-300);
+      background: var(--white);
+    }
+    .corr-stats-box {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .corr-stat {
+      background: var(--slate-50);
+      border: 1px solid var(--slate-200);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+    .corr-stat .lbl { font-size: 10.5px; text-transform: uppercase; font-weight: 700; color: var(--slate-500); }
+    .corr-stat .val { font-size: 18px; font-weight: 800; color: var(--inail-navy); margin-top: 2px; }
+    .corr-stat .desc { font-size: 11px; color: var(--slate-500); margin-top: 2px; }
+
+    .heatmap-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+    .heatmap-table th, .heatmap-table td {
+      border: 1px solid var(--slate-200);
+      padding: 9px 6px;
+      text-align: center;
+    }
+    .heatmap-table th {
+      background: var(--slate-50);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--slate-700);
+    }
+    .heatmap-cell {
+      cursor: pointer;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      transition: transform 0.1s ease;
+    }
+    .heatmap-cell:hover { outline: 2px solid var(--inail-navy); position: relative; z-index: 2; }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--slate-200);
+      border-radius: 10px;
+    }
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+    table.data-table th {
+      background: var(--slate-50);
+      color: var(--slate-700);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 10px 12px;
+      border-bottom: 2px solid var(--slate-200);
+      text-align: right;
+      white-space: nowrap;
+      cursor: pointer;
+      user-select: none;
+    }
+    table.data-table th:first-child, table.data-table td:first-child,
+    table.data-table th.left, table.data-table td.left { text-align: left; }
+    table.data-table th:hover { background: var(--inail-sky); color: var(--inail-navy); }
+    table.data-table td {
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--slate-100);
+      text-align: right;
+      vertical-align: middle;
+    }
+    table.data-table tbody tr:hover { background: #F8FAFC; }
+    .bar-mini {
+      display: inline-block;
+      height: 7px;
+      border-radius: 4px;
+      background: var(--inail-blue);
+      vertical-align: middle;
+      margin-right: 6px;
+    }
+    .theme-btn {
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--inail-blue);
+      background: var(--inail-sky);
+      color: var(--inail-navy);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .theme-btn:hover { background: var(--inail-navy); color: var(--white); }
+
+    /* Feedback / Observations Form */
+    .feedback-card {
+      background: var(--white);
+      border: 1px solid var(--slate-200);
+      border-top: 3px solid var(--inail-navy);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      margin-top: 24px;
+      box-shadow: var(--shadow-sm);
+    }
+    .feedback-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px 16px;
+      margin-top: 14px;
+    }
+    @media (max-width: 820px) { .feedback-grid { grid-template-columns: 1fr; } }
+    .fb-field label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--slate-500);
+      margin-bottom: 5px;
+    }
+    .fb-field input, .fb-field select, .fb-field textarea {
+      width: 100%;
+      font-family: inherit;
+      font-size: 13px;
+      padding: 8px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--slate-300);
+      background: var(--white);
+      color: var(--slate-900);
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .fb-field input:focus, .fb-field select:focus, .fb-field textarea:focus {
+      border-color: var(--inail-blue);
+      box-shadow: 0 0 0 3px rgba(11,94,215,0.12);
+    }
+    .fb-field textarea { min-height: 92px; resize: vertical; }
+    .fb-full { grid-column: 1 / -1; }
+    .fb-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 14px;
+    }
+    .fb-check {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--slate-700);
+      cursor: pointer;
+    }
+    .fb-check input { accent-color: var(--inail-navy); cursor: pointer; }
+    .fb-status {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      display: none;
+    }
+    .fb-status.ok { display: block; background: #ECFDF5; color: #065F46; border: 1px solid #A7F3D0; }
+    .fb-status.info { display: block; background: #EFF6FF; color: #1E40AF; border: 1px solid #BFDBFE; }
+    .fb-status.err { display: block; background: #FEF2F2; color: #991B1B; border: 1px solid #FECACA; }
+
+    footer {
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 18px 24px 32px;
+      font-size: 11.5px;
+      color: var(--slate-500);
+      border-top: 1px solid var(--slate-200);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    footer a { color: var(--inail-blue); text-decoration: none; font-weight: 600; }
+    footer a:hover { text-decoration: underline; }
+
+    /* Mobile Filter Toggle Button (hidden on desktop) */
+    .mobile-filter-toggle {
+      display: none;
+      width: 100%;
+      justify-content: space-between;
+      align-items: center;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 10px 14px;
+      border-radius: 9px;
+      border: 1px solid var(--slate-300);
+      background: var(--slate-50);
+      color: var(--inail-navy);
+      cursor: pointer;
+      margin-bottom: 10px;
+    }
+    .table-wrap {
+      -webkit-overflow-scrolling: touch;
+    }
+    .heatmap-wrap {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .mobile-scroll-hint {
+      display: none;
+      font-size: 11px;
+      color: var(--slate-500);
+      margin-bottom: 6px;
+    }
+    html, body {
+      width: 100%;
+      max-width: 100vw;
+      overflow-x: hidden;
+    }
+    header, main.container, footer, section,
+    .header-inner, .brand-group, .title-block, .title-row,
+    .filter-card, .card, .kpi-card, .feedback-card, .insight-banner, .disclaimer-strip,
+    .grid-2 > *, .grid-3-2 > *, .kpi-grid > *, .filters-grid > *, .feedback-grid > *,
+    .chart-box, .table-wrap, .heatmap-wrap, .tabs-bar, .preset-row {
+      min-width: 0;
+      max-width: 100%;
+    }
+    .chart-box canvas {
+      max-width: 100% !important;
+    }
+    .mobile-filter-toggle { text-align: left; gap: 10px; }
+    .mobile-filter-toggle span:last-child { white-space: nowrap; flex-shrink: 0; }
+
+    /* TABLET (<= 960px) */
+    @media (max-width: 960px) {
+      .header-inner { padding: 12px 16px; gap: 12px; }
+      .brand-divider { display: none; }
+      .brand-group { flex-direction: column; align-items: flex-start; gap: 8px; width: 100%; }
+      .title-block h1 { font-size: 16.5px; }
+      .header-actions { width: 100%; justify-content: flex-start; }
+      .container { padding: 16px 16px 36px; }
+      .filters-grid { grid-template-columns: repeat(2, 1fr); }
+      .kpi-grid { grid-template-columns: repeat(3, 1fr); gap: 10px; }
+      .kpi-value { font-size: 21px; }
+      .chart-box { height: 280px; }
+      .chart-box.tall { height: 330px; }
+    }
+
+    /* MOBILE (<= 640px) */
+    @media (max-width: 640px) {
+      header { position: static; }
+      .header-inner { padding: 12px 12px; gap: 10px; }
+      .logo-link { padding: 2px 4px; }
+      .logo-link img { height: 32px; }
+      .title-block h1 { font-size: 15px; line-height: 1.25; }
+      .title-block p { font-size: 11.5px; }
+      .badge-indep { font-size: 10px; padding: 3px 8px; white-space: normal; }
+      .header-actions { gap: 6px; }
+      .header-actions .btn { flex: 1 1 auto; justify-content: center; font-size: 11.5px; padding: 8px 10px; }
+      .badge-live { width: 100%; justify-content: center; font-size: 11px; }
+
+      .container { padding: 12px 12px 32px; }
+      .disclaimer-strip { padding: 10px 12px; font-size: 11.5px; margin-bottom: 12px; }
+
+      .filter-card { padding: 12px 12px; margin-bottom: 14px; }
+      .mobile-filter-toggle { display: flex; }
+      .filters-collapsible { display: none; }
+      .filters-collapsible.open { display: block; }
+
+      .preset-row {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        padding-bottom: 10px;
+        margin-bottom: 10px;
+        scrollbar-width: thin;
+      }
+      .preset-label { white-space: nowrap; }
+      .preset-btn { white-space: nowrap; flex: 0 0 auto; }
+
+      .filters-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+      .ateco-popover { width: 100%; max-width: 100%; left: 0; right: 0; }
+      .active-strip { font-size: 11px; flex-direction: column; align-items: flex-start; gap: 4px; }
+
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 14px; }
+      .kpi-card { padding: 11px 12px; }
+      .kpi-title { font-size: 10px; margin-bottom: 4px; }
+      .kpi-value { font-size: 18px; }
+      .kpi-sub { font-size: 10.5px; margin-top: 4px; gap: 4px; }
+      .tag { font-size: 9.5px; padding: 2px 6px; }
+
+      .tabs-bar {
+        gap: 2px;
+        margin-bottom: 14px;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+      }
+      .tabs-bar::-webkit-scrollbar { display: none; }
+      .tab-btn { font-size: 12px; padding: 9px 11px; }
+
+      .insight-banner { padding: 12px 14px; margin-bottom: 14px; }
+      .insight-list { grid-template-columns: 1fr; gap: 8px; }
+      .insight-list li { font-size: 12px; padding: 8px 10px; }
+
+      .grid-2, .grid-3-2 { gap: 12px; margin-bottom: 14px; }
+      .card { padding: 14px 12px; }
+      .card-header { margin-bottom: 10px; gap: 8px; }
+      .card-title { font-size: 13.5px; }
+      .card-sub { font-size: 11px; }
+      .chart-box { height: 250px; }
+      .chart-box.tall { height: 300px; }
+
+      .corr-controls { flex-direction: column; align-items: stretch; gap: 8px; padding: 10px; }
+      .corr-controls label { flex-direction: column; align-items: flex-start; width: 100%; }
+      .corr-controls select { width: 100%; font-size: 14px; padding: 7px 8px; }
+      .corr-stats-box { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+      .corr-stat .val { font-size: 15.5px; }
+
+      .mobile-scroll-hint { display: block; }
+      table.data-table { font-size: 11.5px; }
+      table.data-table th, table.data-table td { padding: 7px 8px; }
+      .heatmap-table th, .heatmap-table td { padding: 7px 4px; font-size: 11px; }
+
+      .feedback-card { padding: 14px 12px; margin-top: 16px; }
+      .fb-field input, .fb-field select, .fb-field textarea, select.f-select { font-size: 16px; }
+      .fb-actions { flex-direction: column; align-items: stretch; }
+      .fb-actions > div { width: 100%; }
+      .fb-actions .btn { flex: 1 1 100%; justify-content: center; padding: 10px 12px; }
+
+      footer { padding: 14px 12px 28px; font-size: 11px; }
+    }
+
+    @media (max-width: 360px) {
+      .kpi-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="tricolor-bar"></div>
+  <header>
+    <div class="header-inner">
+      <div class="brand-group">
+        <a class="logo-link" href="https://dati.inail.it/portale/it/gli-open-data-inail/dati-storici/infortuni-sul-lavoro.html?page=1" target="_blank" rel="noopener noreferrer" title="Fonte dati: apri il portale ufficiale Open Data Storici INAIL">
+          <img src="https://dati.inail.it/etc.clientlibs/alma-inail-hub-foundation/clientlibs/clientlib-base/resources/img/logo-inail.svg" alt="Fonte dati: Open Data Storici INAIL" />
+          <span class="logo-caption">Fonte dati: Open Data INAIL ↗</span>
+        </a>
+        <div class="brand-divider"></div>
+        <div class="title-block">
+          <div class="title-row">
+            <h1>Osservatorio su Open Data INAIL · Messa in Sicurezza Industriale</h1>
+            <span class="badge-indep">Elaborazione indipendente · Consulente Sicurezza Industriale</span>
+          </div>
+          <p><span id="headerMetaLine">Rielaborazione indipendente su Open Data pubblici INAIL · Aggiornamento automatico via Open API INAIL</span> · <strong>Non prodotta da INAIL</strong></p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <span class="badge-live" id="badgeLiveRecords"><span class="dot"></span> Open API INAIL Live</span>
+        <button class="btn" id="btnReset" title="Ripristina i filtri predefiniti (Industria Core B–F)">↺ Reset Filtri</button>
+        <button class="btn btn-primary" id="btnExport">⬇ Esporta CSV filtrato</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="disclaimer-strip" role="note">
+      <div>
+        <strong>Nota di indipendenza:</strong> questa dashboard è un'elaborazione indipendente realizzata da un <strong>Consulente di Sicurezza Industriale</strong> su dati aperti pubblici (Open Data INAIL, licenza IODL v2.0). <strong>Non è un sito né uno strumento ufficiale prodotto da INAIL</strong>: il logo INAIL in intestazione ha il solo scopo di attribuire e collegare la fonte ufficiale dei dati.
+      </div>
+    </div>
+
+    <!-- FILTER PANEL -->
+    <section class="filter-card">
+      <div class="preset-row">
+        <span class="preset-label">Preset rapidi per ambito di rischio:</span>
+        <button class="preset-btn active" data-preset="ind_core">Industria Core (B–F)</button>
+        <button class="preset-btn" data-preset="all_italy">Tutta Italia (Tutte le gestioni)</button>
+        <button class="preset-btn" data-preset="cadute">Temi 3–6 · Cadute dall'alto &amp; Scale</button>
+        <button class="preset-btn" data-preset="loto">Tema 8 · LOTO &amp; Manutenzione</button>
+        <button class="preset-btn" data-preset="processo">Temi 2,7,11,12 · Processo, Alte T &amp; Chimico</button>
+        <button class="preset-btn" data-preset="antiscivolo">Tema 4 · Piani Antiscivolo R13</button>
+        <button class="preset-btn" data-preset="iso7010">Tema 9 · Rischio Multilingue ISO 7010</button>
+        <button class="preset-btn" data-preset="fognature">Tema 13 · Reti Fognarie &amp; Acque</button>
+      </div>
+
+      <button type="button" class="mobile-filter-toggle" id="btnMobileFilters" aria-expanded="false">
+        <span>Filtri avanzati (Periodo, ATECO, Età, Tipologia, Territorio)</span>
+        <span id="mobileFilterIcon">Mostra ▾</span>
+      </button>
+      <div class="filters-collapsible" id="filtersCollapsible">
+      <div class="filters-grid">
+        <!-- 1. Periodo -->
+        <div class="filter-group">
+          <label class="fg-title">
+            <span>1. Periodo (Anno)</span>
+            <span style="display:flex;gap:8px;"><span class="fg-mini-action" id="btnYearsLast5">Ultimi 5 anni</span><span class="fg-mini-action" id="btnYearsPreCovid">2014–19</span><span class="fg-mini-action" id="btnYearsAll">Tutti</span></span>
+          </label>
+          <div class="pill-group" id="filterYears"></div>
+        </div>
+
+        <!-- 2. Codici ATECO -->
+        <div class="filter-group">
+          <label class="fg-title">
+            <span>2. Codici ATECO / Settore</span>
+            <span class="fg-mini-action" id="btnAtecoAll">Tutti</span>
+          </label>
+          <div class="ateco-wrapper">
+            <button type="button" class="ateco-trigger" id="atecoTrigger">
+              <span id="atecoSummary">Industria Core (23 codici)</span>
+              <span>▾</span>
+            </button>
+            <div class="ateco-popover" id="atecoPopover">
+              <input type="text" class="ateco-search" id="atecoSearch" placeholder="Cerca codice o descrizione (es. C 33, Chimica, F 43)..." />
+              <div class="ateco-quick">
+                <button type="button" data-aq="core">Industria Core B–F</button>
+                <button type="button" data-aq="C">Manifatturiero C</button>
+                <button type="button" data-aq="F">Costruzioni F</button>
+                <button type="button" data-aq="DE">Energia/Acqua/Rifiuti</button>
+                <button type="button" data-aq="all">Tutti (27)</button>
+                <button type="button" data-aq="none">Deseleziona</button>
+              </div>
+              <div class="ateco-list" id="atecoList"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. Fascia d'età -->
+        <div class="filter-group">
+          <label class="fg-title">
+            <span>3. Fascia d'età</span>
+            <span class="fg-mini-action" id="btnAgesOver45">Solo Over 45</span>
+          </label>
+          <div class="pill-group" id="filterAges"></div>
+        </div>
+
+        <!-- 4. Tipologia Modalità -->
+        <div class="filter-group">
+          <label class="fg-title">
+            <span>4. Tipologia · Modalità</span>
+            <span class="fg-mini-action" id="btnModAll">Tutte</span>
+          </label>
+          <div class="pill-group" id="filterMods"></div>
+        </div>
+
+        <!-- 5. Tipologia Esito / Metrica -->
+        <div class="filter-group">
+          <label class="fg-title" for="filterMetric">
+            <span>5. Tipologia · Esito / Metrica</span>
+          </label>
+          <select class="f-select" id="filterMetric">
+            <option value="acc" selected>Infortuni accertati positivi</option>
+            <option value="den">Denunce totali</option>
+            <option value="perm">Menomazioni permanenti (CA + RD)</option>
+            <option value="rd">Solo rendite gravi (menom. ≥ 16%)</option>
+            <option value="m_acc">Esiti mortali accertati</option>
+            <option value="gg">Giornate di inabilità totale</option>
+          </select>
+        </div>
+
+        <!-- 6. Origine / Nazionalità (Proposto) -->
+        <div class="filter-group">
+          <label class="fg-title" for="filterNat">
+            <span>6. Nazionalità <em style="font-weight:500;text-transform:none">(Tema 9)</em></span>
+          </label>
+          <select class="f-select" id="filterNat">
+            <option value="all" selected>Tutti i lavoratori (Italia + Estero)</option>
+            <option value="0">Solo nati in Italia</option>
+            <option value="1">Solo nati all'estero</option>
+          </select>
+        </div>
+
+        <!-- 7. Territorio (Proposto) -->
+        <div class="filter-group">
+          <label class="fg-title" for="filterGeo">
+            <span>7. Area Geografica / Regione</span>
+          </label>
+          <select class="f-select" id="filterGeo"></select>
+        </div>
+      </div>
+
+      </div>
+      <div class="active-strip">
+        <div id="activeSummary">Perimetro attivo: —</div>
+        <div>Suggerimento: clicca sul <strong>logo INAIL</strong> in alto per aprire l'archivio Open Data ufficiale</div>
+      </div>
+    </section>
+
+    <!-- KPI BAR -->
+    <section class="kpi-grid">
+      <div class="kpi-card" style="--accent: var(--inail-navy)">
+        <div class="kpi-title" id="kpi1Title">Infortuni Accertati</div>
+        <div class="kpi-value mono" id="kpi1Val">—</div>
+        <div class="kpi-sub"><span id="kpi1Sub">—</span><span class="tag tag-blue" id="kpi1Tag">—</span></div>
+      </div>
+      <div class="kpi-card" style="--accent: var(--risk-red)">
+        <div class="kpi-title">Esiti Mortali Accertati</div>
+        <div class="kpi-value mono" id="kpi2Val">—</div>
+        <div class="kpi-sub"><span id="kpi2Sub">Letalità su accertati</span><span class="tag tag-red" id="kpi2Tag">—</span></div>
+      </div>
+      <div class="kpi-card" style="--accent: var(--safety-amber)">
+        <div class="kpi-title">Menomazioni Permanenti</div>
+        <div class="kpi-value mono" id="kpi3Val">—</div>
+        <div class="kpi-sub"><span id="kpi3Sub">—</span><span class="tag tag-amber" id="kpi3Tag">—</span></div>
+      </div>
+      <div class="kpi-card" style="--accent: var(--indigo)">
+        <div class="kpi-title">Durata Media Assenza</div>
+        <div class="kpi-value mono" id="kpi4Val">—</div>
+        <div class="kpi-sub"><span>Giornate di inabilità tot.</span><span class="tag tag-slate mono" id="kpi4Tag">—</span></div>
+      </div>
+      <div class="kpi-card" style="--accent: var(--emerald)">
+        <div class="kpi-title">Lavoratori Nati all'Estero</div>
+        <div class="kpi-value mono" id="kpi5Val">—</div>
+        <div class="kpi-sub"><span>Trend periodo</span><span class="tag tag-amber" id="kpi5Tag">—</span></div>
+      </div>
+      <div class="kpi-card" style="--accent: #7C3AED">
+        <div class="kpi-title">Incidenza Over 45 Anni</div>
+        <div class="kpi-value mono" id="kpi6Val">—</div>
+        <div class="kpi-sub"><span id="kpi6Sub">Quota sui mortali</span><span class="tag tag-red" id="kpi6Tag">—</span></div>
+      </div>
+    </section>
+
+    <!-- TABS -->
+    <nav class="tabs-bar">
+      <button class="tab-btn active" data-tab="overview">1. Panoramica &amp; Tendenze</button>
+      <button class="tab-btn" data-tab="correlations">2. Correlazioni &amp; Statistica</button>
+      <button class="tab-btn" data-tab="themes">3. Matrice 13 Ambiti Sicurezza</button>
+      <button class="tab-btn" data-tab="pulse" id="tabBtnPulse">4. Polso Congiunturale &amp; Tabella</button>
+      <button class="tab-btn" data-tab="mp" style="color:#B45309">5. Malattie Prof. · Tema 10 Rumore</button>
+    </nav>
+
+    <!-- TAB 1: PANORAMICA & TENDENZE -->
+    <section class="tab-panel active" id="tab-overview">
+      <div class="insight-banner">
+        <h3>Sintesi automatica · Tendenze e segnali chiave sul perimetro filtrato</h3>
+        <ul class="insight-list" id="autoInsights"></ul>
+      </div>
+
+      <div class="grid-3-2">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title" id="trendChartTitle">Serie Storica 2020–2024 &amp; Retta di Tendenza (OLS)</div>
+              <div class="card-sub" id="trendChartSub">Confronto tra volume selezionato, trend lineare calcolato live ed esiti mortali accertati</div>
+            </div>
+            <span class="tag tag-blue mono" id="trendSlopeBadge">Slope: —</span>
+          </div>
+          <div class="chart-box"><canvas id="chartTrend"></canvas></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title" id="structChartTitle">Tendenze Strutturali: Estero (%) vs Permanenza (%)</div>
+              <div class="card-sub">Evoluzione annua della quota lavoratori nati all'estero (Tema 9 ISO 7010) e del tasso di menomazione</div>
+            </div>
+          </div>
+          <div class="chart-box"><canvas id="chartStructural"></canvas></div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Top 12 Codici ATECO · Confronto Volumi e Gravità</div>
+              <div class="card-sub">Ordinati per metrica attiva; il colore evidenzia il livello di gravità (rosso = permanenza ≥12% o letalità ≥2,5‰)</div>
+            </div>
+          </div>
+          <div class="chart-box tall"><canvas id="chartAteco"></canvas></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Effetto Età: Volumi vs Tasso di Menomazione Permanente (%)</div>
+              <div class="card-sub">Correlazione diretta tra invecchiamento della forza lavoro, gravità degli esiti e giorni di assenza</div>
+            </div>
+          </div>
+          <div class="chart-box tall"><canvas id="chartAge"></canvas></div>
+        </div>
+      </div>
+
+      <div class="grid-3-2">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Distribuzione Territoriale · Top 12 Regioni</div>
+              <div class="card-sub">Concentrazione geografica sul perimetro filtrato (con dettaglio mortali e quota esteri nel tooltip)</div>
+            </div>
+          </div>
+          <div class="chart-box"><canvas id="chartRegion"></canvas></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Composizione per Tipologia di Esito (Accertati)</div>
+              <div class="card-sub">Ripartizione tra inabilità temporanea, menomazione in capitale (6–15%), rendita grave (≥16%) e mortali</div>
+            </div>
+          </div>
+          <div class="chart-box"><canvas id="chartOutcome"></canvas></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: CORRELAZIONI & ANALISI STATISTICA -->
+    <section class="tab-panel" id="tab-correlations">
+      <div class="card" style="margin-bottom:18px;">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Analisi di Correlazione Inter-Settoriale (Scatter / Bolle + Regressione Lineare Live)</div>
+            <div class="card-sub">Esplora relazioni statistiche tra indicatori sui comparti ATECO attivi (dimensione bolla = volume accertati; etichetta = codice ATECO)</div>
+          </div>
+          <div class="pill-group" id="corrPresets">
+            <button class="pill active" data-cx="gmed" data-cy="perm_pct">Giorni medi vs Permanenza %</button>
+            <button class="pill" data-cx="perm_pct" data-cy="let_pm">Mappa Gravità: Permanenza vs Letalità</button>
+            <button class="pill" data-cx="ov45_pct" data-cy="gmed">Over 45 % vs Giorni medi</button>
+            <button class="pill" data-cx="est_pct" data-cy="perm_pct">Estero % vs Permanenza %</button>
+          </div>
+        </div>
+
+        <div class="corr-controls">
+          <label>Asse X:
+            <select id="corrX">
+              <option value="gmed" selected>Durata media assenza (gg)</option>
+              <option value="perm_pct">Tasso menomazione permanente (%)</option>
+              <option value="let_pm">Indice di letalità (‰)</option>
+              <option value="est_pct">Quota lavoratori nati all'estero (%)</option>
+              <option value="ov45_pct">Quota lavoratori Over 45 (%)</option>
+              <option value="acc">Volume infortuni accertati</option>
+            </select>
+          </label>
+          <label>Asse Y:
+            <select id="corrY">
+              <option value="perm_pct" selected>Tasso menomazione permanente (%)</option>
+              <option value="let_pm">Indice di letalità (‰)</option>
+              <option value="gmed">Durata media assenza (gg)</option>
+              <option value="est_pct">Quota lavoratori nati all'estero (%)</option>
+              <option value="ov45_pct">Quota lavoratori Over 45 (%)</option>
+              <option value="rd_pct">Tasso rendite gravi ≥16% (%)</option>
+            </select>
+          </label>
+          <label style="margin-left:auto; font-weight:500; color:var(--slate-500);">
+            <input type="checkbox" id="corrExcludeSmall" checked style="accent-color:var(--inail-navy);" /> Escludi comparti con &lt; 100 accertati (riduce rumore statistico)
+          </label>
+        </div>
+
+        <div class="chart-box tall"><canvas id="chartScatter"></canvas></div>
+
+        <div class="corr-stats-box" id="corrStatsBox"></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Matrice di Correlazione Live (Pearson r · 5×5)</div>
+              <div class="card-sub">Clicca su qualsiasi cella per visualizzare subito la coppia di variabili nel grafico Scatter sopra</div>
+            </div>
+          </div>
+          <div class="mobile-scroll-hint">Scorri orizzontalmente per vedere tutta la matrice →</div><div class="heatmap-wrap" id="heatmapContainer"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Correlazione Anagrafica: Moltiplicatore di Rischio per Età</div>
+              <div class="card-sub">Confronto live tra durata media assenza (gg) e tasso di permanenza (%) nelle 6 fasce d'età sul perimetro attivo</div>
+            </div>
+          </div>
+          <div class="chart-box"><canvas id="chartAgeCorr"></canvas></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: MATRICE 13 AMBITI DI MESSA IN SICUREZZA -->
+    <section class="tab-panel" id="tab-themes">
+      <div class="card" style="margin-bottom:18px;">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Correlazione Dinamica: I 13 Ambiti Tecnici di Messa in Sicurezza × Microdati INAIL</div>
+            <div class="card-sub">I numeri si aggiornano in tempo reale in base a Periodo, Età, Modalità, Nazionalità e Territorio selezionati nei filtri superiori</div>
+          </div>
+        </div>
+        <div class="mobile-scroll-hint">Scorri la tabella orizzontalmente →</div><div class="table-wrap">
+          <table class="data-table" id="themesTable">
+            <thead>
+              <tr>
+                <th class="left"># &amp; Ambito Tecnico di Sicurezza</th>
+                <th class="left">ATECO Correlati</th>
+                <th class="left">Normativa / Soluzione</th>
+                <th>Accertati</th>
+                <th>Mortali</th>
+                <th>Letalità ‰</th>
+                <th>Perman. %</th>
+                <th>Giorni Medi</th>
+                <th>Estero %</th>
+                <th>Azione</th>
+              </tr>
+            </thead>
+            <tbody id="themesTbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Grandi Gruppi Tariffari INAIL (Lavorazione Effettiva · Gestione I)</div>
+            <div class="card-sub">Aggiornato live su Periodo, Modalità e Nazionalità · Cattura l'attività reale svolta anche da imprese terze/manutentori</div>
+          </div>
+        </div>
+        <div class="chart-box"><canvas id="chartGG"></canvas></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: POLSO 2026 & TABELLA COMPLETA -->
+    <section class="tab-panel" id="tab-pulse">
+      <div class="card" style="margin-bottom:18px;">
+        <div class="card-header">
+          <div>
+            <div class="card-title" id="pulseChartTitle">Polso Congiunturale: Variazione % Anno Corrente vs Anno Precedente</div>
+            <div class="card-sub" id="pulseChartSub">Dati provvisori ufficiali INAIL (Open API cadenza mensile)</div>
+          </div>
+          <span class="tag tag-red" id="pulseRilBadge">Ril. —</span>
+        </div>
+        <div class="chart-box tall"><canvas id="chartPulse"></canvas></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Tabella Analitica Completa per Codice ATECO (Vista Filtrata Corrente)</div>
+            <div class="card-sub">Clicca sulle intestazioni di colonna per ordinare · Usa "Esporta CSV filtrato" in alto per scaricare i dati</div>
+          </div>
+        </div>
+        <div class="mobile-scroll-hint">Scorri la tabella orizzontalmente →</div><div class="table-wrap">
+          <table class="data-table" id="atecoTable">
+            <thead>
+              <tr>
+                <th class="left" data-sort="code">Codice &amp; Settore ATECO ↕</th>
+                <th data-sort="den">Denunce ↕</th>
+                <th data-sort="acc">Accertati ↕</th>
+                <th data-sort="m_acc">Mortali ↕</th>
+                <th data-sort="let_pm">Letalità ‰ ↕</th>
+                <th data-sort="perm">Permanenti ↕</th>
+                <th data-sort="perm_pct">Perm. % ↕</th>
+                <th data-sort="rd">Rendite ≥16% ↕</th>
+                <th data-sort="gmed">Giorni Medi ↕</th>
+                <th data-sort="est_pct">Estero % ↕</th>
+                <th data-sort="ov45_pct">Over 45 % ↕</th>
+              </tr>
+            </thead>
+            <tbody id="atecoTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: MALATTIE PROFESSIONALI · TEMA 10 RUMORE & IPOACUSIA -->
+    <section class="tab-panel" id="tab-mp">
+      <div class="filter-card" style="border-left:4px solid var(--safety-amber); margin-bottom:18px;">
+        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; margin-bottom:12px;">
+          <div>
+            <div style="font-size:15px; font-weight:800; color:var(--inail-navy);">Open Data INAIL – Malattie Professionali · Focus Tema 10 (Rumore &amp; Ipoacusia)</div>
+            <div style="font-size:12px; color:var(--slate-500); margin-top:2px;">
+              <span id="mpMetaLine">Microdati reali consolidati Open API INAIL</span> · Reagisce in tempo reale ai filtri globali <strong>Periodo</strong>, <strong>Territorio/Regione</strong> e <strong>Nazionalità</strong> + filtri dedicati qui sotto.
+            </div>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <a class="btn" href="https://dati.inail.it/portale/it/gli-open-data-inail/dati-storici/malattie-professionali.html?page=1" target="_blank" rel="noopener noreferrer">Fonte Open Data Malattie Prof. ↗</a>
+            <button class="btn btn-primary" id="btnExportMP">⬇ Esporta CSV Malattie Prof.</button>
+          </div>
+        </div>
+
+        <div class="filters-grid" style="grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));">
+          <div class="filter-group">
+            <label class="fg-title" for="mpFilterFocus"><span>Focus Patologia (ICD-10 / Agente)</span></label>
+            <select class="f-select" id="mpFilterFocus">
+              <option value="rumore" selected>Ipoacusia / Trauma acustico da rumore (H83.3 · Ag. Rumore)</option>
+              <option value="orecchio">Tutte le malattie dell'orecchio (H60–H95)</option>
+              <option value="all">Tutte le Malattie Professionali (tutti i gruppi ICD-10)</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label class="fg-title" for="mpFilterSector"><span>Settore Produttivo (Sub-settore INAIL)</span></label>
+            <select class="f-select" id="mpFilterSector">
+              <option value="all" selected>Tutti i settori produttivi</option>
+              <option value="ind">Solo Industria, Manifatturiero, Costruzioni &amp; Energia</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label class="fg-title" for="mpFilterGender"><span>Genere del lavoratore</span></label>
+            <select class="f-select" id="mpFilterGender">
+              <option value="all" selected>Tutti (Maschi + Femmine)</option>
+              <option value="0">Solo Maschi</option>
+              <option value="1">Solo Femmine</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- KPI BAR TAB 5 -->
+      <div class="kpi-grid">
+        <div class="kpi-card" style="--accent: var(--safety-amber)">
+          <div class="kpi-title" id="mpKpi1Title">Denunce Ipoacusia Rumore</div>
+          <div class="kpi-value mono" id="mpKpi1Val">—</div>
+          <div class="kpi-sub"><span id="mpKpi1Sub">Trend periodo</span><span class="tag tag-red" id="mpKpi1Tag">—</span></div>
+        </div>
+        <div class="kpi-card" style="--accent: var(--inail-navy)">
+          <div class="kpi-title">Casi Riconosciuti Positivi</div>
+          <div class="kpi-value mono" id="mpKpi2Val">—</div>
+          <div class="kpi-sub"><span>Tasso riconoscimento</span><span class="tag tag-blue" id="mpKpi2Tag">—</span></div>
+        </div>
+        <div class="kpi-card" style="--accent: #EA580C">
+          <div class="kpi-title">Indennizzi Permanenti</div>
+          <div class="kpi-value mono" id="mpKpi3Val">—</div>
+          <div class="kpi-sub"><span id="mpKpi3Sub">Capitale + Rendita</span><span class="tag tag-amber" id="mpKpi3Tag">—</span></div>
+        </div>
+        <div class="kpi-card" style="--accent: var(--risk-red)">
+          <div class="kpi-title">Rendite Dirette (≥16%)</div>
+          <div class="kpi-value mono" id="mpKpi4Val">—</div>
+          <div class="kpi-sub"><span>Danni uditivi gravi</span><span class="tag tag-red" id="mpKpi4Tag">—</span></div>
+        </div>
+        <div class="kpi-card" style="--accent: var(--indigo)">
+          <div class="kpi-title">Grado Medio Menomazione</div>
+          <div class="kpi-value mono" id="mpKpi5Val">—</div>
+          <div class="kpi-sub"><span>Media casi con grado &gt;0</span><span class="tag tag-slate" id="mpKpi5Tag">—</span></div>
+        </div>
+        <div class="kpi-card" style="--accent: var(--emerald)">
+          <div class="kpi-title">Peso su Totale MP</div>
+          <div class="kpi-value mono" id="mpKpi6Val">—</div>
+          <div class="kpi-sub"><span id="mpKpi6Sub">Quota casi accertati</span><span class="tag tag-green" id="mpKpi6Tag">—</span></div>
+        </div>
+      </div>
+
+      <div class="insight-banner" style="background: linear-gradient(135deg, #78350F 0%, #B45309 100%);">
+        <h3 style="color:#FDE68A;">Evidenze chiave per il Tema 10 · Esposizione al Rumore (D.Lgs. 81/08 Tit. VIII Capo II · UNI EN 458 / EN 352 · Otoprotettori su misura)</h3>
+        <ul class="insight-list" id="mpAutoInsights"></ul>
+      </div>
+
+      <div class="grid-3-2">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title" id="mpTrendTitle">Serie Storica 2020–2024 · Denunce vs Casi Riconosciuti &amp; Retta OLS</div>
+              <div class="card-sub">Andamento annuo per data protocollo con pendenza lineare calcolata live</div>
+            </div>
+            <span class="tag tag-amber mono" id="mpTrendBadge">—</span>
+          </div>
+          <div class="chart-box"><canvas id="chartMpTrend"></canvas></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Confronto Gruppi Patologici ICD-10 (Tutte le MP)</div>
+              <div class="card-sub">Posizionamento dell'Ipoacusia da Rumore (H83.3) rispetto agli altri grandi gruppi professionali</div>
+            </div>
+          </div>
+          <div class="chart-box"><canvas id="chartMpGroups"></canvas></div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Settori Produttivi più Colpiti (Casi Riconosciuti Positivi)</div>
+              <div class="card-sub">Nota INAIL: il sub-settore è valorizzato sui casi definiti positivamente · Evidenziati i comparti target Tema 10</div>
+            </div>
+          </div>
+          <div class="chart-box tall"><canvas id="chartMpSectors"></canvas></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Distribuzione Territoriale · Top 12 Regioni (Casi Riconosciuti)</div>
+              <div class="card-sub">Con dettaglio denunce, indennizzi permanenti e grado medio menomazione nel tooltip</div>
+            </div>
+          </div>
+          <div class="chart-box tall"><canvas id="chartMpRegions"></canvas></div>
+        </div>
+      </div>
+
+      <div class="grid-3-2">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Tabella Analitica per Settore Produttivo (Malattie Professionali)</div>
+              <div class="card-sub">Casi accertati, indennizzi in capitale/rendita e grado medio di menomazione biologica (%)</div>
+            </div>
+          </div>
+          <div class="mobile-scroll-hint">Scorri la tabella orizzontalmente →</div><div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th class="left">Settore Produttivo</th>
+                  <th>Denunce</th>
+                  <th>Accertati</th>
+                  <th>Capitale</th>
+                  <th>Rendite ≥16%</th>
+                  <th>Indenn. % acc.</th>
+                  <th>Grado Medio</th>
+                </tr>
+              </thead>
+              <tbody id="mpSectorTbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title" id="mpPulseTitle">Polso Congiunturale Malattie Professionali</div>
+              <div class="card-sub" id="mpPulseSub">Dati provvisori ufficiali INAIL (Open API mensile)</div>
+            </div>
+            <span class="tag tag-red" id="mpPulseBadge">Orecchio —</span>
+          </div>
+          <div class="chart-box tall"><canvas id="chartMpPulse"></canvas></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- OBSERVATIONS / FEEDBACK FORM -->
+    <section class="feedback-card" id="osservazioni">
+      <div class="card-header" style="margin-bottom:4px;">
+        <div>
+          <div class="card-title">Invia Osservazioni, Segnalazioni o Richieste di Approfondimento</div>
+          <div class="card-sub">
+            Compila il modulo per inviare commenti tecnici o richieste di analisi a <strong>ping.safety.eng@gmail.com</strong>.
+          </div>
+        </div>
+        <span class="tag tag-blue">Destinatario: ping.safety.eng@gmail.com</span>
+      </div>
+
+      <form id="obsForm" novalidate>
+        <input type="text" name="_honey" id="obsHoney" style="display:none" tabindex="-1" autocomplete="off" />
+        <div class="feedback-grid">
+          <div class="fb-field">
+            <label for="obsName">Nome e Cognome / Azienda *</label>
+            <input type="text" id="obsName" name="name" placeholder="es. Ing. Mario Rossi · Azienda S.p.A." required />
+          </div>
+          <div class="fb-field">
+            <label for="obsEmail">Email di contatto *</label>
+            <input type="email" id="obsEmail" name="email" placeholder="es. nome@azienda.it" required />
+          </div>
+          <div class="fb-field">
+            <label for="obsTopic">Ambito osservazione</label>
+            <select id="obsTopic" name="topic">
+              <option value="Osservazione / Segnalazione dati INAIL">Osservazione / Segnalazione dati INAIL</option>
+              <option value="Progetti di Messa in Sicurezza Industriale">Progetti di Messa in Sicurezza Industriale</option>
+              <option value="Tema 10 – Rumore e Malattie Professionali">Tema 10 – Rumore e Malattie Professionali</option>
+              <option value="Richiesta analisi dedicata (Regione / ATECO)">Richiesta analisi dedicata (Regione / ATECO)</option>
+              <option value="Proposta miglioramento dashboard">Proposta miglioramento dashboard</option>
+            </select>
+          </div>
+          <div class="fb-field fb-full">
+            <label for="obsMsg">Osservazioni / Messaggio *</label>
+            <textarea id="obsMsg" name="message" placeholder="Descrivi l'osservazione, l'eventuale codice ATECO/regione di interesse o la richiesta di approfondimento..." required></textarea>
+          </div>
+        </div>
+
+        <div class="fb-actions">
+          <label class="fb-check">
+            <input type="checkbox" id="obsIncludeContext" checked />
+            Allega automaticamente il contesto filtri e KPI attualmente visualizzati nella dashboard
+          </label>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn" id="btnObsMailto" title="Apri il client email predefinito con il messaggio già compilato">↗ Apri client email</button>
+            <button type="submit" class="btn btn-primary" id="btnObsSubmit">✉ Invia Osservazione</button>
+          </div>
+        </div>
+        <div class="fb-status" id="obsStatus" role="status" aria-live="polite"></div>
+      </form>
+    </section>
+  </main>
+
+  <footer>
+    <div>
+      <strong>Autore:</strong> Elaborazione indipendente a cura di un Consulente di Sicurezza Industriale (non affiliato né prodotto da INAIL) · <strong>Fonte dati:</strong> <a href="https://dati.inail.it/portale/it/gli-open-data-inail/dati-storici/infortuni-sul-lavoro.html?page=1" target="_blank" rel="noopener noreferrer">INAIL – Open Data Storici Infortuni sul Lavoro</a> (<span id="footerDataMeta">Open API REST ufficiali INAIL</span> · <a href="https://dati.inail.it/portale/it/dataset/open-api.html" target="_blank" rel="noopener noreferrer">Documentazione Open API ↗</a>). Licenza dati IODL v2.0 · Codice rilasciato sotto licenza <a href="https://github.com/pingsafety/osservatorio-inail/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">GNU AGPLv3</a>.
+    </div>
+    <div>
+      Nota metodologica: <span id="footerCountsMeta">i microdati Infortuni sono integrati nella 5ª scheda con i microdati Malattie Professionali</span> (<a href="https://dati.inail.it/portale/it/gli-open-data-inail/dati-storici/malattie-professionali.html?page=1" target="_blank" rel="noopener noreferrer">Open Data MP ↗</a>, ICD-10 H83.3 / Agente Rumore). Statistiche di visita anonime e prive di cookie tramite GoatCounter.
+    </div>
+  </footer>
+
+  <script>
+    // EMBEDDED REAL INAIL OLAP CUBE (46,756 exact aggregated cells from 3,024,370 records)
+    const RAW_DATA = __INAIL_CUBE_JSON__;
+    const MP_DATA = __INAIL_MP_CUBE_JSON__;
+
+    // Pre-decode MP packed cube (11,229 exact cells from 321,703 Malattie Professionali records)
+    const MP_N = MP_DATA.cube.length;
+    const MP_Y = new Uint8Array(MP_N);
+    const MP_R = new Uint8Array(MP_N);
+    const MP_S = new Uint8Array(MP_N);
+    const MP_P = new Uint8Array(MP_N);
+    const MP_NAT = new Uint8Array(MP_N);
+    const MP_G = new Uint8Array(MP_N);
+    const MP_DEN = new Int32Array(MP_N);
+    const MP_ACC = new Int32Array(MP_N);
+    const MP_CA  = new Int32Array(MP_N);
+    const MP_RD  = new Int32Array(MP_N);
+    const MP_GRS = new Int32Array(MP_N);
+    const MP_GRC = new Int32Array(MP_N);
+
+    for (let i = 0; i < MP_N; i++) {
+      const row = MP_DATA.cube[i];
+      let k = row[0];
+      MP_G[i] = k % 2; k = (k - MP_G[i]) / 2;
+      MP_NAT[i] = k % 2; k = (k - MP_NAT[i]) / 2;
+      MP_P[i] = k % 7; k = (k - MP_P[i]) / 7;
+      MP_S[i] = k % 14; k = (k - MP_S[i]) / 14;
+      MP_R[i] = k % 21; k = (k - MP_R[i]) / 21;
+      MP_Y[i] = k;
+      MP_DEN[i] = row[1];
+      MP_ACC[i] = row[2];
+      MP_CA[i]  = row[3];
+      MP_RD[i]  = row[4];
+      MP_GRS[i] = row[5];
+      MP_GRC[i] = row[6];
+    }
+
+    // Pre-decode packed keys into typed parallel arrays for blazing-fast (<3ms) client-side OLAP queries
+    const N_YEARS = RAW_DATA.years.length;
+    const N_ROWS = RAW_DATA.cube.length;
+    const C_Y = new Uint8Array(N_ROWS);
+    const C_R = new Uint8Array(N_ROWS);
+    const C_A = new Uint8Array(N_ROWS);
+    const C_M = new Uint8Array(N_ROWS);
+    const C_E = new Uint8Array(N_ROWS);
+    const C_N = new Uint8Array(N_ROWS);
+    const C_DEN = new Int32Array(N_ROWS);
+    const C_ACC = new Int32Array(N_ROWS);
+    const C_MA  = new Int32Array(N_ROWS);
+    const C_PRM = new Int32Array(N_ROWS);
+    const C_RD  = new Int32Array(N_ROWS);
+    const C_GG  = new Int32Array(N_ROWS);
+    const C_GGC = new Int32Array(N_ROWS);
+
+    for (let i = 0; i < N_ROWS; i++) {
+      const row = RAW_DATA.cube[i];
+      let k = row[0];
+      C_N[i] = k % 2; k = (k - C_N[i]) / 2;
+      C_E[i] = k % 6; k = (k - C_E[i]) / 6;
+      C_M[i] = k % 3; k = (k - C_M[i]) / 3;
+      C_A[i] = k % 27; k = (k - C_A[i]) / 27;
+      C_R[i] = k % 21; k = (k - C_R[i]) / 21;
+      C_Y[i] = k;
+      C_DEN[i] = row[1];
+      C_ACC[i] = row[2];
+      C_MA[i]  = row[3];
+      C_PRM[i] = row[4];
+      C_RD[i]  = row[5];
+      C_GG[i]  = row[6];
+      C_GGC[i] = row[7];
+    }
+
+    const ATECO_IDX = {};
+    RAW_DATA.ateco.forEach((o, i) => { ATECO_IDX[o.code] = i; });
+    const CORE_IND_CODES = RAW_DATA.ateco.filter(o => ["B","C","D","E","F"].includes(o.div)).map(o => o.code);
+
+    const PRESETS = {
+      ind_core:    { codes: CORE_IND_CODES, mods: [0], label: "Industria Core (B–F)" },
+      all_italy:   { codes: RAW_DATA.ateco.map(o => o.code), mods: [0,1,2], label: "Tutta Italia (Tutte le gestioni)" },
+      cadute:      { codes: ["F 41","F 42","F 43","C 33","D 35"], mods: [0], label: "Temi 3–6 · Cadute dall'alto & Scale" },
+      loto:        { codes: ["C 33","C 25","C 28","C 24","D 35"], mods: [0], label: "Tema 8 · LOTO & Manutenzione" },
+      processo:    { codes: ["C 19","C 20","C 21","C 22","C 24","D 35","E 38","E 39"], mods: [0], label: "Temi 2,7,11,12 · Processo, Alte T & Chimico" },
+      antiscivolo: { codes: ["C 10","C 11","C 24","C 25","C 28","H 52"], mods: [0], label: "Tema 4 · Piani Antiscivolo R13" },
+      iso7010:     { codes: ["F 41","F 43","C 25","C 10","C 24","C 33","E 39","H 52"], mods: [0], label: "Tema 9 · Alto Rischio Multilingue ISO 7010" },
+      fognature:   { codes: ["E 36","E 37","E 38","E 39"], mods: [0], label: "Tema 13 · Reti Fognarie, Acque & Rifiuti" },
+    };
+
+    const SAFETY_THEMES = [
+      { id: 1,  name: "1. Fuori sagoma di impianto", codes: ["C 24","C 25","C 28","C 33","C 22"], norm: "D.Lgs. 81/08 · Inabilità totale e assenze" },
+      { id: 2,  name: "2. Etichettatura di impianto (CLP-GHS)", codes: ["C 19","C 20","C 21","D 35","C 33"], norm: "All. XXVI D.Lgs. 81 · UNI 5634 · CLP-GHS" },
+      { id: 3,  name: "3. Censimento scale a pioli (>5 m)", codes: ["F 41","F 42","F 43","C 33","D 35"], norm: "Art. 113 D.Lgs. 81 · D.L. 159/2025 (scad. 01/02/26)" },
+      { id: 4,  name: "4. Piani di camminamento e scale (R13)", codes: ["C 10","C 11","C 24","C 25","C 28","H 52"], norm: "Art. 63 All. IV · DIN 51130 R13 · ISO 14122" },
+      { id: 5,  name: "5. Caduta dall'alto coperture & fotovoltaico", codes: ["F 41","F 42","F 43"], norm: "Art. 111–115 · UNI EN 795 · UNI 11560" },
+      { id: 6,  name: "6. Parapetti anticaduta & pedane", codes: ["F 43","C 33","C 19","D 35","H 52"], norm: "All. IV p. 1.4.6–1.4.7 · Protezione collettiva" },
+      { id: 7,  name: "7. Dispersione termica (isolamenti rimovibili)", codes: ["D 35","C 19","C 20","C 21","C 24"], norm: "D.Lgs. 81/08 · Prevenzione ustioni & ROI energetico" },
+      { id: 8,  name: "8. Lock out – Tag out (LOTO)", codes: ["C 33","C 25","C 28","D 35"], norm: "Reg. Macchine 2023/1230 (20/01/27) · ISO 14118" },
+      { id: 9,  name: "9. Cartellonistica di sicurezza (ISO 7010)", codes: ["F 41","F 43","C 25","C 10","C 24","E 39","H 52"], norm: "UNI EN ISO 7010 · Circ. Min. Lav. 30/2013" },
+      { id: 10, name: "10. Esposizione al rumore (otoprotettori su misura)", codes: ["C 10","C 19","C 20","C 21","C 24","C 25","D 35"], norm: "Titolo VIII Capo II · EN 458 / EN 352 (+ Mal. Prof.)" },
+      { id: 11, name: "11. Fuoriuscite fluidi / Copriflange", codes: ["C 19","C 20","C 21","D 35","E 39"], norm: "Titolo IX · All. IV & All. L ATEX · Copriflange" },
+      { id: 12, name: "12. Sversamento serbatoi & sostanze", codes: ["C 19","C 20","E 38","E 39","H 52"], norm: "Seveso III (D.Lgs. 105/15) · D.Lgs. 152/06 · REACH" },
+      { id: 13, name: "13. Occlusione reti fognarie (caditoie)", codes: ["E 36","E 37","E 38","E 39"], norm: "Gestione reti meteoriche · Riduzione accessi pozzetti" },
+    ];
+
+    // STATE
+    const state = {
+      years: new Set(RAW_DATA.years.map((_, i) => i)),
+      ateco: new Set(CORE_IND_CODES.map(c => ATECO_IDX[c])),
+      ages:  new Set([0,1,2,3,4,5]),
+      mods:  new Set([0]),
+      metric: "acc",
+      nat: "all",       // "all" | "0" | "1"
+      geo: "all",       // "all" | "area:0..4" | "reg:0..20"
+      activePreset: "ind_core",
+      sortCol: "acc",
+      sortDir: -1,
+      corrX: "gmed",
+      corrY: "perm_pct",
+      corrExcludeSmall: true,
+      mpFocus: "rumore",
+      mpSector: "all",
+      mpGender: "all",
+    };
+
+    const METRIC_LABELS = {
+      acc: "Infortuni accertati positivi",
+      den: "Denunce totali",
+      perm: "Menomazioni permanenti (CA+RD)",
+      rd: "Rendite gravi (≥16%)",
+      m_acc: "Esiti mortali accertati",
+      gg: "Giornate di inabilità totale",
+    };
+
+    const VAR_META = {
+      gmed:     { label: "Durata media assenza (gg)", short: "Giorni medi", fmt: v => v.toFixed(1) + " gg" },
+      perm_pct: { label: "Tasso menomazione permanente (%)", short: "Permanenza %", fmt: v => v.toFixed(1) + "%" },
+      let_pm:   { label: "Indice di letalità (‰)", short: "Letalità ‰", fmt: v => v.toFixed(2) + "‰" },
+      est_pct:  { label: "Quota lavoratori nati all'estero (%)", short: "Estero %", fmt: v => v.toFixed(1) + "%" },
+      ov45_pct: { label: "Quota lavoratori Over 45 (%)", short: "Over 45 %", fmt: v => v.toFixed(1) + "%" },
+      acc:      { label: "Volume infortuni accertati", short: "Accertati", fmt: v => fmtInt(v) },
+      rd_pct:   { label: "Tasso rendite gravi ≥16% (%)", short: "Rendite ≥16% %", fmt: v => v.toFixed(2) + "%" },
+    };
+
+    const fmtInt = n => Math.round(n).toLocaleString("it-IT", { useGrouping: "always" });
+
+    // Privacy-friendly GoatCounter event helper (no cookies, ignored on localhost/file://)
+    function trackGC(path, title) {
+      if (window.location.protocol === "file:") return;
+      if (window.goatcounter && typeof window.goatcounter.count === "function") {
+        window.goatcounter.count({ path, title, event: true });
+      }
+    }
+    const fmtDec = (n, d=1) => Number(n).toLocaleString("it-IT", { minimumFractionDigits: d, maximumFractionDigits: d });
+
+    // CHART INSTANCES
+    const charts = {};
+    function makeChart(id, config) {
+      if (charts[id]) charts[id].destroy();
+      charts[id] = new Chart(document.getElementById(id).getContext("2d"), config);
+    }
+
+    // INIT CONTROLS
+    function initControls() {
+      // Years
+      const fy = document.getElementById("filterYears");
+      RAW_DATA.years.forEach((y, i) => {
+        const b = document.createElement("button");
+        b.className = "pill active";
+        b.textContent = y;
+        b.dataset.y = i;
+        b.onclick = () => {
+          if (state.years.has(i) && state.years.size > 1) state.years.delete(i);
+          else state.years.add(i);
+          syncFilterUI(); renderAll();
+        };
+        fy.appendChild(b);
+      });
+      document.getElementById("btnYearsLast5").onclick = () => {
+        const start = Math.max(0, N_YEARS - 5);
+        state.years = new Set(Array.from({length: N_YEARS - start}, (_, k) => start + k));
+        syncFilterUI(); renderAll();
+      };
+      document.getElementById("btnYearsPreCovid").onclick = () => {
+        const pre = RAW_DATA.years.map((y, i) => Number(y) <= 2019 ? i : -1).filter(i => i >= 0);
+        if (pre.length) state.years = new Set(pre);
+        syncFilterUI(); renderAll();
+      };
+      document.getElementById("btnYearsAll").onclick = () => {
+        state.years = new Set(RAW_DATA.years.map((_, i) => i));
+        syncFilterUI(); renderAll();
+      };
+
+      // Ages
+      const fa = document.getElementById("filterAges");
+      RAW_DATA.ages.forEach((a, i) => {
+        const b = document.createElement("button");
+        b.className = "pill active";
+        b.textContent = a;
+        b.dataset.e = i;
+        b.onclick = () => {
+          if (state.ages.has(i) && state.ages.size > 1) state.ages.delete(i);
+          else state.ages.add(i);
+          syncFilterUI(); renderAll();
+        };
+        fa.appendChild(b);
+      });
+      document.getElementById("btnAgesOver45").onclick = () => {
+        if (state.ages.size === 3 && state.ages.has(3) && state.ages.has(4) && state.ages.has(5)) {
+          state.ages = new Set([0,1,2,3,4,5]);
+        } else {
+          state.ages = new Set([3,4,5]);
+        }
+        syncFilterUI(); renderAll();
+      };
+
+      // Mods
+      const fm = document.getElementById("filterMods");
+      const shortMods = ["Luogo di lavoro (no mezzo)", "Con mezzo (occ. lav.)", "In itinere"];
+      shortMods.forEach((m, i) => {
+        const b = document.createElement("button");
+        b.className = "pill" + (i === 0 ? " active" : "");
+        b.textContent = m;
+        b.dataset.m = i;
+        b.onclick = () => {
+          if (state.mods.has(i) && state.mods.size > 1) state.mods.delete(i);
+          else state.mods.add(i);
+          state.activePreset = null;
+          syncFilterUI(); renderAll();
+        };
+        fm.appendChild(b);
+      });
+      document.getElementById("btnModAll").onclick = () => {
+        if (state.mods.size === 3) state.mods = new Set([0]);
+        else state.mods = new Set([0,1,2]);
+        state.activePreset = null;
+        syncFilterUI(); renderAll();
+      };
+
+      // ATECO checklist
+      const al = document.getElementById("atecoList");
+      RAW_DATA.ateco.forEach((o, i) => {
+        const lbl = document.createElement("label");
+        lbl.className = "ateco-item";
+        lbl.dataset.search = (o.code + " " + o.label).toLowerCase();
+        lbl.innerHTML = `<input type="checkbox" value="${i}" ${state.ateco.has(i) ? "checked" : ""}> <span><strong>${o.code}</strong> · ${o.label.replace(o.code + " – ", "")}</span>`;
+        lbl.querySelector("input").onchange = e => {
+          if (e.target.checked) state.ateco.add(i);
+          else if (state.ateco.size > 1) state.ateco.delete(i);
+          else { e.target.checked = true; return; }
+          state.activePreset = null;
+          syncFilterUI(); renderAll();
+        };
+        al.appendChild(lbl);
+      });
+      document.getElementById("atecoTrigger").onclick = e => {
+        e.stopPropagation();
+        document.getElementById("atecoPopover").classList.toggle("open");
+      };
+      document.addEventListener("click", e => {
+        if (!e.target.closest(".ateco-wrapper")) document.getElementById("atecoPopover").classList.remove("open");
+      });
+      document.getElementById("atecoSearch").oninput = e => {
+        const q = e.target.value.toLowerCase().trim();
+        document.querySelectorAll(".ateco-item").forEach(el => {
+          el.style.display = el.dataset.search.includes(q) ? "flex" : "none";
+        });
+      };
+      document.querySelectorAll(".ateco-quick button").forEach(btn => {
+        btn.onclick = () => {
+          const t = btn.dataset.aq;
+          if (t === "core") state.ateco = new Set(CORE_IND_CODES.map(c => ATECO_IDX[c]));
+          else if (t === "C") state.ateco = new Set(RAW_DATA.ateco.map((o,i)=>o.div==="C"?i:-1).filter(i=>i>=0));
+          else if (t === "F") state.ateco = new Set(RAW_DATA.ateco.map((o,i)=>o.div==="F"?i:-1).filter(i=>i>=0));
+          else if (t === "DE") state.ateco = new Set(RAW_DATA.ateco.map((o,i)=>["D","E"].includes(o.div)?i:-1).filter(i=>i>=0));
+          else if (t === "all") state.ateco = new Set(RAW_DATA.ateco.map((_,i)=>i));
+          else if (t === "none") state.ateco = new Set([0]);
+          state.activePreset = null;
+          syncFilterUI(); renderAll();
+        };
+      });
+      document.getElementById("btnAtecoAll").onclick = () => {
+        state.ateco = new Set(RAW_DATA.ateco.map((_,i)=>i));
+        state.activePreset = null;
+        syncFilterUI(); renderAll();
+      };
+
+      // Geo select
+      const fg = document.getElementById("filterGeo");
+      fg.innerHTML = `<option value="all" selected>Tutta Italia (20 Regioni + Altro)</option>`;
+      const og1 = document.createElement("optgroup"); og1.label = "Macro-aree Geografiche";
+      RAW_DATA.areas.forEach((a, i) => { og1.innerHTML += `<option value="area:${i}">${a}</option>`; });
+      fg.appendChild(og1);
+      const og2 = document.createElement("optgroup"); og2.label = "Singole Regioni";
+      RAW_DATA.regs.forEach((r, i) => { og2.innerHTML += `<option value="reg:${i}">${r.label}</option>`; });
+      fg.appendChild(og2);
+
+      fg.onchange = e => { state.geo = e.target.value; renderAll(); };
+      document.getElementById("filterMetric").onchange = e => { state.metric = e.target.value; renderAll(); };
+      document.getElementById("filterNat").onchange = e => { state.nat = e.target.value; renderAll(); };
+
+      // Presets
+      document.querySelectorAll(".preset-btn").forEach(btn => {
+        btn.onclick = () => applyPreset(btn.dataset.preset);
+      });
+
+      // Reset & Export
+      document.getElementById("btnReset").onclick = () => {
+        state.years = new Set(RAW_DATA.years.map((_, i) => i));
+        state.ages  = new Set([0,1,2,3,4,5]);
+        state.nat = "all";
+        state.geo = "all";
+        state.metric = "acc";
+        applyPreset("ind_core");
+      };
+      document.getElementById("btnExport").onclick = exportCurrentCSV;
+
+      // Tabs
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.onclick = () => {
+          document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+          document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+          btn.classList.add("active");
+          document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+          trackGC("tab/" + btn.dataset.tab, btn.textContent.trim());
+          renderAll();
+        };
+      });
+
+      // Correlation controls
+      document.getElementById("corrX").onchange = e => { state.corrX = e.target.value; clearCorrPreset(); renderCorrelations(lastAgg); };
+      document.getElementById("corrY").onchange = e => { state.corrY = e.target.value; clearCorrPreset(); renderCorrelations(lastAgg); };
+      document.getElementById("corrExcludeSmall").onchange = e => { state.corrExcludeSmall = e.target.checked; renderCorrelations(lastAgg); };
+      document.querySelectorAll("#corrPresets button").forEach(btn => {
+        btn.onclick = () => {
+          state.corrX = btn.dataset.cx;
+          state.corrY = btn.dataset.cy;
+          document.getElementById("corrX").value = state.corrX;
+          document.getElementById("corrY").value = state.corrY;
+          document.querySelectorAll("#corrPresets button").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          renderCorrelations(lastAgg);
+        };
+      });
+
+      // Table sort
+      document.querySelectorAll("#atecoTable th[data-sort]").forEach(th => {
+        th.onclick = () => {
+          const col = th.dataset.sort;
+          if (state.sortCol === col) state.sortDir *= -1;
+          else { state.sortCol = col; state.sortDir = col === "code" ? 1 : -1; }
+          renderAtecoTable(lastAgg);
+        };
+      });
+
+      // Populate MP sector selector & wire MP controls
+      const mpSel = document.getElementById("mpFilterSector");
+      MP_DATA.sectors.forEach((s, i) => {
+        if (s.code === "ND") return;
+        const opt = document.createElement("option");
+        opt.value = String(i);
+        opt.textContent = s.label;
+        mpSel.appendChild(opt);
+      });
+      document.getElementById("mpFilterFocus").onchange = e => { state.mpFocus = e.target.value; renderMpTab(); };
+      mpSel.onchange = e => { state.mpSector = e.target.value; renderMpTab(); };
+      document.getElementById("mpFilterGender").onchange = e => { state.mpGender = e.target.value; renderMpTab(); };
+      document.getElementById("btnExportMP").onclick = exportMpCSV;
+
+      syncFilterUI();
+    }
+
+    function clearCorrPreset() {
+      document.querySelectorAll("#corrPresets button").forEach(b => b.classList.remove("active"));
+    }
+
+    function applyPreset(key) {
+      const p = PRESETS[key];
+      if (!p) return;
+      state.ateco = new Set(p.codes.map(c => ATECO_IDX[c]));
+      state.mods  = new Set(p.mods);
+      state.activePreset = key;
+      trackGC("preset/" + key, p.label);
+      syncFilterUI();
+      renderAll();
+    }
+
+    function syncFilterUI() {
+      document.querySelectorAll("#filterYears .pill").forEach(b => b.classList.toggle("active", state.years.has(Number(b.dataset.y))));
+      document.querySelectorAll("#filterAges .pill").forEach(b => b.classList.toggle("active", state.ages.has(Number(b.dataset.e))));
+      document.querySelectorAll("#filterMods .pill").forEach(b => b.classList.toggle("active", state.mods.has(Number(b.dataset.m))));
+      document.querySelectorAll("#atecoList input").forEach(cb => cb.checked = state.ateco.has(Number(cb.value)));
+      document.querySelectorAll(".preset-btn").forEach(b => b.classList.toggle("active", b.dataset.preset === state.activePreset));
+      document.getElementById("filterNat").value = state.nat;
+      document.getElementById("filterGeo").value = state.geo;
+      document.getElementById("filterMetric").value = state.metric;
+
+      const nA = state.ateco.size;
+      const summary = nA === RAW_DATA.ateco.length ? "Tutti i settori (27)" :
+        (state.activePreset && PRESETS[state.activePreset] ? PRESETS[state.activePreset].label + ` (${nA})` : `${nA} codici ATECO selezionati`);
+      document.getElementById("atecoSummary").textContent = summary;
+      // Year quick toggles stay always labeled clearly
+      document.getElementById("btnAgesOver45").textContent = (state.ages.size === 3 && state.ages.has(3) && state.ages.has(4) && state.ages.has(5)) ? "Tutte le età" : "Solo Over 45";
+    }
+
+    // CORE OLAP AGGREGATION (<3ms)
+    function emptyBucket() {
+      return { den:0, acc:0, m_acc:0, perm:0, rd:0, gg:0, ggc:0, est_acc:0, ov45_acc:0, ov45_ma:0 };
+    }
+    function addRow(b, i) {
+      b.den += C_DEN[i];
+      b.acc += C_ACC[i];
+      b.m_acc += C_MA[i];
+      b.perm += C_PRM[i];
+      b.rd += C_RD[i];
+      b.gg += C_GG[i];
+      b.ggc += C_GGC[i];
+      if (C_N[i] === 1) b.est_acc += C_ACC[i];
+      if (C_E[i] >= 3) { b.ov45_acc += C_ACC[i]; b.ov45_ma += C_MA[i]; }
+    }
+    function enrich(b) {
+      b.let_pm = b.acc > 0 ? (1000 * b.m_acc / b.acc) : 0;
+      b.perm_pct = b.acc > 0 ? (100 * b.perm / b.acc) : 0;
+      b.rd_pct = b.acc > 0 ? (100 * b.rd / b.acc) : 0;
+      b.gmed = b.ggc > 0 ? (b.gg / b.ggc) : 0;
+      b.est_pct = b.acc > 0 ? (100 * b.est_acc / b.acc) : 0;
+      b.ov45_pct = b.acc > 0 ? (100 * b.ov45_acc / b.acc) : 0;
+      b.ov45_ma_pct = b.m_acc > 0 ? (100 * b.ov45_ma / b.m_acc) : 0;
+      return b;
+    }
+
+    function queryCube() {
+      // Fast bitmasks / lookup arrays
+      const yOk = new Uint8Array(N_YEARS); state.years.forEach(v => yOk[v] = 1);
+      const aOk = new Uint8Array(27); state.ateco.forEach(v => aOk[v] = 1);
+      const eOk = [0,0,0,0,0,0]; state.ages.forEach(v => eOk[v] = 1);
+      const mOk = [0,0,0]; state.mods.forEach(v => mOk[v] = 1);
+      const rOk = new Uint8Array(21);
+      if (state.geo === "all") rOk.fill(1);
+      else if (state.geo.startsWith("area:")) {
+        const ar = Number(state.geo.split(":")[1]);
+        RAW_DATA.regs.forEach((o, idx) => { if (o.area === ar) rOk[idx] = 1; });
+      } else if (state.geo.startsWith("reg:")) {
+        rOk[Number(state.geo.split(":")[1])] = 1;
+      }
+      const natFilter = state.nat === "all" ? -1 : Number(state.nat);
+
+      const tot = emptyBucket();
+      const byYear = Array.from({length: N_YEARS}, emptyBucket);
+      const byAteco = Array.from({length: 27}, emptyBucket);
+      const byAge = Array.from({length: 6}, emptyBucket);
+      const byReg = Array.from({length: 21}, emptyBucket);
+      // Also compute ALL 27 ATECO ignoring only the ATECO filter, so the 13-theme table always shows live numbers!
+      const allAtecoForThemes = Array.from({length: 27}, emptyBucket);
+
+      for (let i = 0; i < N_ROWS; i++) {
+        if (!yOk[C_Y[i]]) continue;
+        if (!mOk[C_M[i]]) continue;
+        if (!eOk[C_E[i]]) continue;
+        if (!rOk[C_R[i]]) continue;
+        if (natFilter !== -1 && C_N[i] !== natFilter) continue;
+
+        addRow(allAtecoForThemes[C_A[i]], i);
+        if (!aOk[C_A[i]]) continue;
+
+        addRow(tot, i);
+        addRow(byYear[C_Y[i]], i);
+        addRow(byAteco[C_A[i]], i);
+        addRow(byAge[C_E[i]], i);
+        addRow(byReg[C_R[i]], i);
+      }
+
+      enrich(tot);
+      byYear.forEach(enrich);
+      byAteco.forEach(enrich);
+      byAge.forEach(enrich);
+      byReg.forEach(enrich);
+      allAtecoForThemes.forEach(enrich);
+
+      // GG tariffario (filtered by year, mod, nat)
+      const byGG = Array.from({length: 11}, emptyBucket);
+      for (const row of RAW_DATA.gg) {
+        const [y, ggi, m, n, den, acc, ma, perm, rd, gg, ggc] = row;
+        if (!yOk[y] || !mOk[m]) continue;
+        if (natFilter !== -1 && n !== natFilter) continue;
+        const b = byGG[ggi];
+        b.den += den; b.acc += acc; b.m_acc += ma; b.perm += perm; b.rd += rd; b.gg += gg; b.ggc += ggc;
+        if (n === 1) b.est_acc += acc;
+      }
+      byGG.forEach(enrich);
+
+      return { tot, byYear, byAteco, byAge, byReg, allAtecoForThemes, byGG };
+    }
+
+    // MATH HELPERS: Linear Regression & Pearson r
+    function linReg(xs, ys) {
+      const n = xs.length;
+      if (n < 2) return { slope: 0, intercept: ys[0] || 0, r: 0, r2: 0 };
+      let sx = 0, sy = 0, sxy = 0, sx2 = 0, sy2 = 0;
+      for (let i = 0; i < n; i++) {
+        sx += xs[i]; sy += ys[i];
+        sxy += xs[i] * ys[i];
+        sx2 += xs[i] * xs[i];
+        sy2 += ys[i] * ys[i];
+      }
+      const denomX = n * sx2 - sx * sx;
+      const denomY = n * sy2 - sy * sy;
+      if (denomX === 0 || denomY === 0) return { slope: 0, intercept: sy / n, r: 0, r2: 0 };
+      const slope = (n * sxy - sx * sy) / denomX;
+      const intercept = (sy - slope * sx) / n;
+      const r = (n * sxy - sx * sy) / Math.sqrt(denomX * denomY);
+      return { slope, intercept, r, r2: r * r };
+    }
+
+    let lastAgg = null;
+
+    function renderAll() {
+      const agg = queryCube();
+      lastAgg = agg;
+      renderActiveSummary(agg);
+      renderKPIs(agg);
+
+      const activeTab = document.querySelector(".tab-btn.active").dataset.tab;
+      if (activeTab === "overview") renderOverview(agg);
+      else if (activeTab === "correlations") renderCorrelations(agg);
+      else if (activeTab === "themes") renderThemesTab(agg);
+      else if (activeTab === "pulse") renderPulseTab(agg);
+      else if (activeTab === "mp") renderMpTab();
+    }
+
+    function renderActiveSummary(agg) {
+      const yrs = [...state.years].sort((a,b) => a - b).map(i => RAW_DATA.years[i]);
+      const yrStr = yrs.length === RAW_DATA.years.length ? `${RAW_DATA.years[0]}–${RAW_DATA.years[RAW_DATA.years.length-1]}` : yrs.join(", ");
+      const geoLabel = document.getElementById("filterGeo").selectedOptions[0].textContent;
+      const natLabel = document.getElementById("filterNat").selectedOptions[0].textContent;
+      document.getElementById("activeSummary").innerHTML =
+        `Perimetro attivo: <strong>${document.getElementById("atecoSummary").textContent}</strong> · Anni <strong>${yrStr}</strong> · <strong>${geoLabel}</strong> · <strong>${natLabel}</strong> · Metrica: <strong>${METRIC_LABELS[state.metric]}</strong>`;
+    }
+
+    function renderKPIs(agg) {
+      const t = agg.tot;
+      const activeYears = [...state.years].sort((a,b) => a - b);
+      const firstY = agg.byYear[activeYears[0]];
+      const lastY  = agg.byYear[activeYears[activeYears.length - 1]];
+
+      // KPI 1
+      document.getElementById("kpi1Title").textContent = state.metric === "den" ? "Denunce Totali" : "Infortuni Accertati";
+      document.getElementById("kpi1Val").textContent = fmtInt(state.metric === "den" ? t.den : t.acc);
+      const accRate = t.den > 0 ? (100 * t.acc / t.den) : 0;
+      document.getElementById("kpi1Sub").textContent = state.metric === "den" ? `Accertati: ${fmtInt(t.acc)}` : `Su ${fmtInt(t.den)} denunce`;
+      document.getElementById("kpi1Tag").textContent = `Accert. ${fmtDec(accRate, 1)}%`;
+
+      // KPI 2
+      document.getElementById("kpi2Val").textContent = fmtInt(t.m_acc);
+      document.getElementById("kpi2Tag").textContent = `${fmtDec(t.let_pm, 2)}‰`;
+      document.getElementById("kpi2Sub").textContent = t.let_pm > 1.34 ? `↑ ${(t.let_pm/1.34).toFixed(1)}× media Gest. I` : `Media Gest. I: 1,34‰`;
+
+      // KPI 3
+      document.getElementById("kpi3Val").textContent = fmtInt(t.perm);
+      document.getElementById("kpi3Sub").textContent = `Rendite ≥16%: ${fmtInt(t.rd)}`;
+      document.getElementById("kpi3Tag").textContent = `${fmtDec(t.perm_pct, 1)}% acc.`;
+
+      // KPI 4
+      document.getElementById("kpi4Val").textContent = `${fmtDec(t.gmed, 1)} gg`;
+      document.getElementById("kpi4Tag").textContent = (t.gg >= 1e6 ? fmtDec(t.gg/1e6, 2) + " M gg" : fmtInt(t.gg) + " gg");
+
+      // KPI 5
+      document.getElementById("kpi5Val").textContent = fmtDec(t.est_pct, 1) + "%";
+      const dEst = lastY.est_pct - firstY.est_pct;
+      const tag5 = document.getElementById("kpi5Tag");
+      tag5.textContent = activeYears.length > 1 ? `${dEst >= 0 ? "+" : ""}${fmtDec(dEst, 1)} p.p.` : `${fmtInt(t.est_acc)} acc.`;
+      tag5.className = "tag " + (dEst > 0.5 ? "tag-red" : "tag-amber");
+
+      // KPI 6
+      document.getElementById("kpi6Val").textContent = fmtDec(t.ov45_pct, 1) + "%";
+      document.getElementById("kpi6Sub").textContent = "Quota sui mortali";
+      document.getElementById("kpi6Tag").textContent = `${fmtDec(t.ov45_ma_pct, 1)}% morti`;
+    }
+
+    function renderOverview(agg) {
+      const mKey = state.metric;
+      const activeYears = [...state.years].sort((a,b) => a - b);
+      const labelsY = activeYears.map(i => RAW_DATA.years[i]);
+      const valsY = activeYears.map(i => agg.byYear[i][mKey]);
+      const mortY = activeYears.map(i => agg.byYear[i].m_acc);
+      const estY  = activeYears.map(i => +agg.byYear[i].est_pct.toFixed(2));
+      const prmY  = activeYears.map(i => +agg.byYear[i].perm_pct.toFixed(2));
+
+      // Linear regression on trend
+      const xs = activeYears.map((_, idx) => idx);
+      const reg = linReg(xs, valsY);
+      const trendLine = xs.map(x => Math.max(0, reg.intercept + reg.slope * x));
+      const pctDelta = valsY.length > 1 && valsY[0] > 0 ? ((valsY[valsY.length - 1] - valsY[0]) / valsY[0] * 100) : 0;
+
+      document.getElementById("trendChartTitle").textContent = `Serie Storica (${labelsY[0]}–${labelsY[labelsY.length-1]}) · ${METRIC_LABELS[mKey]}`;
+      document.getElementById("trendSlopeBadge").textContent = activeYears.length > 1
+        ? `Trend: ${reg.slope >= 0 ? "+" : ""}${fmtInt(reg.slope)}/anno (${pctDelta >= 0 ? "+" : ""}${fmtDec(pctDelta,1)}%) · R²=${reg.r2.toFixed(2)}`
+        : `Anno singolo: ${labelsY[0]}`;
+
+      // Auto Insights
+      const activeAtecos = RAW_DATA.ateco.map((o, i) => ({ ...o, idx: i, ...agg.byAteco[i] })).filter(x => state.ateco.has(x.idx) && x.acc > 0);
+      const topVol = [...activeAtecos].sort((a,b) => b[mKey] - a[mKey])[0];
+      const topLet = [...activeAtecos].filter(x => x.acc >= 300).sort((a,b) => b.let_pm - a.let_pm)[0] || topVol;
+      const age0 = agg.byAge[0], age4 = agg.byAge[4];
+      const multAge = (age0.perm_pct > 0 && age4.perm_pct > 0) ? (age4.perm_pct / age0.perm_pct).toFixed(1) : "—";
+
+      const ins = [];
+      if (activeYears.length > 1) {
+        ins.push(`<li><strong>Tendenza ${labelsY[0]}→${labelsY[labelsY.length-1]}:</strong> ${METRIC_LABELS[mKey]} ${pctDelta >= 0 ? "in crescita" : "in calo"} del <strong>${pctDelta >= 0 ? "+" : ""}${fmtDec(pctDelta,1)}%</strong> (pendenza media <strong>${reg.slope >= 0 ? "+" : ""}${fmtInt(reg.slope)}/anno</strong>).</li>`);
+      }
+      if (topVol) {
+        ins.push(`<li><strong>Primo comparto per volume:</strong> <strong>${topVol.code}</strong> (${topVol.label.split("– ")[1] || topVol.label}) con <strong>${fmtInt(topVol[mKey])}</strong> (${fmtDec(100*topVol[mKey]/(agg.tot[mKey]||1),1)}% del perimetro).</li>`);
+      }
+      if (topLet) {
+        ins.push(`<li><strong>Picco di severità / letalità:</strong> <strong>${topLet.code}</strong> registra una letalità di <strong>${fmtDec(topLet.let_pm,2)}‰</strong>, permanenza <strong>${fmtDec(topLet.perm_pct,1)}%</strong> e <strong>${fmtDec(topLet.gmed,1)} gg</strong> medi di assenza.</li>`);
+      }
+      ins.push(`<li><strong>Driver demografici (Tema 9 &amp; Ergonomia):</strong> nati all'estero al <strong>${fmtDec(agg.tot.est_pct,1)}%</strong> (${activeYears.length>1 ? `da ${fmtDec(estY[0],1)}% a ${fmtDec(estY[estY.length-1],1)}%` : "nel periodo"}); gli Over 45 assorbono il <strong>${fmtDec(agg.tot.ov45_ma_pct,1)}%</strong> dei mortali (rischio permanenza <strong>${multAge}×</strong> tra 55–64 anni e &lt;25).</li>`);
+      document.getElementById("autoInsights").innerHTML = ins.join("");
+
+      // Chart 1: Trend + OLS + Mortali
+      makeChart("chartTrend", {
+        type: "bar",
+        data: {
+          labels: labelsY,
+          datasets: [
+            { label: METRIC_LABELS[mKey], data: valsY, backgroundColor: "rgba(0,45,92,0.82)", borderRadius: 6, yAxisID: "y", order: 3 },
+            { label: "Retta di tendenza (OLS)", data: trendLine, type: "line", borderColor: "#D97706", borderDash: [6,4], borderWidth: 2.5, pointRadius: 0, tension: 0, yAxisID: "y", order: 2 },
+            { label: "Esiti mortali accertati", data: mortY, type: "line", borderColor: "#DC2626", backgroundColor: "#DC2626", borderWidth: 2.5, pointRadius: 4, tension: 0.25, yAxisID: "y1", order: 1 }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          interaction: { mode: "index", intersect: false },
+          plugins: { legend: { position: "bottom", labels: { boxWidth: 12, font: { size: 11 } } } },
+          scales: {
+            y:  { beginAtZero: true, grid: { color: "#E2E8F0" }, title: { display: true, text: METRIC_LABELS[mKey], font: { size: 11 } } },
+            y1: { beginAtZero: true, position: "right", grid: { drawOnChartArea: false }, title: { display: true, text: "Mortali accertati", color: "#DC2626", font: { size: 11 } } }
+          }
+        }
+      });
+
+      // Chart 2: Structural rates
+      makeChart("chartStructural", {
+        type: "line",
+        data: {
+          labels: labelsY,
+          datasets: [
+            { label: "Quota Nati all'Estero (%)", data: estY, borderColor: "#059669", backgroundColor: "rgba(5,150,105,0.12)", fill: true, borderWidth: 2.5, tension: 0.25, pointRadius: 4 },
+            { label: "Tasso Menomazione Permanente (%)", data: prmY, borderColor: "#4F46E5", backgroundColor: "rgba(79,70,229,0.08)", fill: true, borderWidth: 2.5, tension: 0.25, pointRadius: 4 }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          interaction: { mode: "index", intersect: false },
+          plugins: { legend: { position: "bottom", labels: { boxWidth: 12, font: { size: 11 } } } },
+          scales: { y: { beginAtZero: true, ticks: { callback: v => v + "%" }, grid: { color: "#E2E8F0" } } }
+        }
+      });
+
+      // Chart 3: Top 12 ATECO
+      const topA = [...activeAtecos].sort((a,b) => b[mKey] - a[mKey]).slice(0, 12);
+      makeChart("chartAteco", {
+        type: "bar",
+        data: {
+          labels: topA.map(x => x.code + " · " + (x.label.split("– ")[1] || x.label).slice(0, 26)),
+          datasets: [{
+            label: METRIC_LABELS[mKey],
+            data: topA.map(x => x[mKey]),
+            backgroundColor: topA.map(x => (x.perm_pct >= 12 || x.let_pm >= 2.5) ? "rgba(220,38,38,0.82)" : (x.perm_pct >= 8 ? "rgba(217,119,6,0.82)" : "rgba(11,94,215,0.82)")),
+            borderRadius: 5
+          }]
+        },
+        options: {
+          indexAxis: "y", responsive: true, maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                afterLabel: ctx => {
+                  const o = topA[ctx.dataIndex];
+                  return [
+                    `Mortali: ${fmtInt(o.m_acc)} (Letalità ${fmtDec(o.let_pm,2)}‰)`,
+                    `Permanenti: ${fmtInt(o.perm)} (${fmtDec(o.perm_pct,1)}%)`,
+                    `Giorni medi: ${fmtDec(o.gmed,1)} gg · Estero: ${fmtDec(o.est_pct,1)}%`
+                  ];
+                }
+              }
+            }
+          },
+          scales: { x: { beginAtZero: true, grid: { color: "#E2E8F0" } }, y: { grid: { display: false }, ticks: { font: { size: 11 } } } }
+        }
+      });
+
+      // Chart 4: Age Profile
+      const activeAgeIdxs = [...state.ages].sort((a,b) => a - b);
+      makeChart("chartAge", {
+        type: "bar",
+        data: {
+          labels: activeAgeIdxs.map(i => RAW_DATA.ages[i]),
+          datasets: [
+            { label: METRIC_LABELS[mKey], data: activeAgeIdxs.map(i => agg.byAge[i][mKey]), backgroundColor: "rgba(11,94,215,0.75)", borderRadius: 6, yAxisID: "y" },
+            { label: "Tasso Menomazione Permanente (%)", data: activeAgeIdxs.map(i => +agg.byAge[i].perm_pct.toFixed(1)), type: "line", borderColor: "#DC2626", backgroundColor: "#DC2626", borderWidth: 3, pointRadius: 5, tension: 0.2, yAxisID: "y1" }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          interaction: { mode: "index", intersect: false },
+          plugins: {
+            legend: { position: "bottom", labels: { boxWidth: 12, font: { size: 11 } } },
+            tooltip: {
+              callbacks: {
+                afterBody: items => {
+                  const idx = activeAgeIdxs[items[0].dataIndex];
+                  const o = agg.byAge[idx];
+                  return `Durata media assenza: ${fmtDec(o.gmed,1)} gg · Mortali: ${fmtInt(o.m_acc)}`;
+                }
+              }
+            }
+          },
+          scales: {
+            y:  { beginAtZero: true, grid: { color: "#E2E8F0" } },
+            y1: { beginAtZero: true, position: "right", grid: { drawOnChartArea: false }, ticks: { callback: v => v + "%" }, title: { display: true, text: "Permanenza %", color: "#DC2626", font: { size: 11 } } }
+          }
+        }
+      });
+
+      // Chart 5: Top 12 Regions
+      const topR = RAW_DATA.regs.map((r, i) => ({ ...r, ...agg.byReg[i] })).filter(x => x[mKey] > 0).sort((a,b) => b[mKey] - a[mKey]).slice(0, 12);
+      makeChart("chartRegion", {
+        type: "bar",
+        data: {
+          labels: topR.map(x => x.label),
+          datasets: [{
+            label: METRIC_LABELS[mKey],
+            data: topR.map(x => x[mKey]),
+            backgroundColor: "rgba(0,45,92,0.82)",
+            borderRadius: 5
+          }]
+        },
+        options: {
+          indexAxis: "y", responsive: true, maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                afterLabel: ctx => {
+                  const o = topR[ctx.dataIndex];
+                  return `Mortali: ${fmtInt(o.m_acc)} (${fmtDec(o.let_pm,2)}‰) · Estero: ${fmtDec(o.est_pct,1)}%`;
+                }
+              }
+            }
+          },
+          scales: { x: { beginAtZero: true, grid: { color: "#E2E8F0" } }, y: { grid: { display: false }, ticks: { font: { size: 11 } } } }
+        }
+      });
+
+      // Chart 6: Outcome Doughnut
+      const t = agg.tot;
+      const onlyTemp = Math.max(0, t.acc - t.perm - t.m_acc);
+      const onlyCA = Math.max(0, t.perm - t.rd);
+      makeChart("chartOutcome", {
+        type: "doughnut",
+        data: {
+          labels: ["Inabilità temporanea / altro", "Capitale (menom. 6–15%)", "Rendita grave (≥16%)", "Esito mortale accertato"],
+          datasets: [{
+            data: [onlyTemp, onlyCA, t.rd, t.m_acc],
+            backgroundColor: ["#0B5ED7", "#F59E0B", "#EA580C", "#DC2626"],
+            borderWidth: 2,
+            borderColor: "#FFFFFF"
+          }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false, cutout: "62%",
+          plugins: {
+            legend: { position: "bottom", labels: { boxWidth: 11, font: { size: 11 } } },
+            tooltip: {
+              callbacks: {
+                label: ctx => `${ctx.label}: ${fmtInt(ctx.raw)} (${t.acc > 0 ? fmtDec(100*ctx.raw/t.acc, 2) : "0"}%)`
+              }
+            }
+          }
+        }
+      });
+    }
+
+    // TAB 2: CORRELATIONS
+    function renderCorrelations(agg) {
+      const minAcc = state.corrExcludeSmall ? 100 : 1;
+      const pts = RAW_DATA.ateco
+        .map((o, i) => ({ ...o, idx: i, ...agg.byAteco[i] }))
+        .filter(x => state.ateco.has(x.idx) && x.acc >= minAcc);
+
+      const xKey = state.corrX, yKey = state.corrY;
+      const xs = pts.map(p => p[xKey]);
+      const ys = pts.map(p => p[yKey]);
+      const reg = linReg(xs, ys);
+
+      const maxAcc = Math.max(...pts.map(p => p.acc), 1);
+      const bubbleData = pts.map(p => ({
+        x: +p[xKey].toFixed(3),
+        y: +p[yKey].toFixed(3),
+        r: Math.max(6, Math.min(24, 5 + 19 * Math.sqrt(p.acc / maxAcc))),
+        meta: p
+      }));
+
+      let linePts = [];
+      if (pts.length >= 2) {
+        const minX = Math.min(...xs), maxX = Math.max(...xs);
+        linePts = [
+          { x: minX, y: Math.max(0, reg.intercept + reg.slope * minX) },
+          { x: maxX, y: Math.max(0, reg.intercept + reg.slope * maxX) }
+        ];
+      }
+
+      // Custom plugin to draw ATECO labels on bubbles
+      const labelPlugin = {
+        id: "bubbleLabels",
+        afterDatasetsDraw(chart) {
+          const { ctx } = chart;
+          const meta = chart.getDatasetMeta(0);
+          ctx.save();
+          ctx.font = "700 10px Inter, sans-serif";
+          ctx.fillStyle = "#0F172A";
+          ctx.textAlign = "center";
+          meta.data.forEach((pt, idx) => {
+            const d = bubbleData[idx];
+            if (!d) return;
+            ctx.fillText(d.meta.code, pt.x, pt.y - d.r - 4);
+          });
+          ctx.restore();
+        }
+      };
+
+      makeChart("chartScatter", {
+        type: "bubble",
+        data: {
+          datasets: [
+            {
+              label: "Comparti ATECO (raggio = volume accertati)",
+              data: bubbleData,
+              backgroundColor: bubbleData.map(d => (d.meta.let_pm >= 2.5 || d.meta.perm_pct >= 12) ? "rgba(220,38,38,0.68)" : (d.meta.perm_pct >= 8 ? "rgba(217,119,6,0.68)" : "rgba(11,94,215,0.65)")),
+              borderColor: "#0F172A",
+              borderWidth: 1.2
+            },
+            {
+              label: `Retta di regressione OLS (r = ${reg.r.toFixed(2)}, R² = ${reg.r2.toFixed(2)})`,
+              type: "line",
+              data: linePts,
+              borderColor: "#002D5C",
+              borderDash: [6,4],
+              borderWidth: 2,
+              pointRadius: 0,
+              fill: false
+            }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: {
+            legend: { position: "bottom", labels: { boxWidth: 12, font: { size: 11 } } },
+            tooltip: {
+              callbacks: {
+                label: ctx => {
+                  const d = ctx.raw;
+                  if (!d.meta) return ctx.dataset.label;
+                  const m = d.meta;
+                  return [
+                    `${m.label}`,
+                    `${VAR_META[xKey].short}: ${VAR_META[xKey].fmt(m[xKey])}`,
+                    `${VAR_META[yKey].short}: ${VAR_META[yKey].fmt(m[yKey])}`,
+                    `Accertati: ${fmtInt(m.acc)} · Mortali: ${fmtInt(m.m_acc)} · Estero: ${fmtDec(m.est_pct,1)}%`
+                  ];
+                }
+              }
+            }
+          },
+          scales: {
+            x: { title: { display: true, text: VAR_META[xKey].label, font: { weight: "700", size: 12 } }, grid: { color: "#E2E8F0" } },
+            y: { title: { display: true, text: VAR_META[yKey].label, font: { weight: "700", size: 12 } }, grid: { color: "#E2E8F0" } }
+          }
+        },
+        plugins: [labelPlugin]
+      });
+
+      // Correlation strength interpretation
+      const absR = Math.abs(reg.r);
+      const strength = absR >= 0.7 ? "Forte" : (absR >= 0.4 ? "Moderata" : (absR >= 0.2 ? "Debole" : "Trascurabile"));
+      const sign = reg.r >= 0 ? "positiva" : "negativa";
+      const topOutliers = [...pts].sort((a,b) => (b[xKey]/(Math.max(...xs)||1) + b[yKey]/(Math.max(...ys)||1)) - (a[xKey]/(Math.max(...xs)||1) + a[yKey]/(Math.max(...ys)||1))).slice(0, 3);
+
+      document.getElementById("corrStatsBox").innerHTML = `
+        <div class="corr-stat">
+          <div class="lbl">Coefficiente Pearson r</div>
+          <div class="val mono" style="color:${absR>=0.6 ? '#059669' : '#002D5C'}">${reg.r >= 0 ? "+" : ""}${reg.r.toFixed(3)}</div>
+          <div class="desc">Correlazione ${strength.toLowerCase()} ${sign}</div>
+        </div>
+        <div class="corr-stat">
+          <div class="lbl">Varianza Spiegata (R²)</div>
+          <div class="val mono">${(reg.r2 * 100).toFixed(1)}%</div>
+          <div class="desc">Calcolata su N = ${pts.length} comparti</div>
+        </div>
+        <div class="corr-stat">
+          <div class="lbl">Pendenza Retta (Slope)</div>
+          <div class="val mono">${reg.slope >= 0 ? "+" : ""}${reg.slope.toFixed(3)}</div>
+          <div class="desc">ΔY per +1 unità di X</div>
+        </div>
+        <div class="corr-stat">
+          <div class="lbl">Quadrante Alto Rischio (Top 3)</div>
+          <div class="val" style="font-size:14px;margin-top:5px;">${topOutliers.map(o => o.code).join(" · ") || "—"}</div>
+          <div class="desc">Valori combinati X+Y più elevati</div>
+        </div>
+      `;
+
+      // 5x5 Heatmap Matrix
+      const mVars = ["let_pm", "perm_pct", "gmed", "est_pct", "ov45_pct"];
+      let hm = `<table class="heatmap-table"><thead><tr><th>Variabile</th>${mVars.map(v => `<th>${VAR_META[v].short}</th>`).join("")}</tr></thead><tbody>`;
+      mVars.forEach(vy => {
+        hm += `<tr><th style="text-align:left;padding-left:8px;">${VAR_META[vy].short}</th>`;
+        mVars.forEach(vx => {
+          const rVal = vx === vy ? 1 : linReg(pts.map(p => p[vx]), pts.map(p => p[vy])).r;
+          const alpha = Math.min(0.85, Math.abs(rVal) * 0.85);
+          const bg = vx === vy ? "#F1F5F9" : (rVal >= 0 ? `rgba(220,38,38,${alpha.toFixed(2)})` : `rgba(11,94,215,${alpha.toFixed(2)})`);
+          const fg = (vx !== vy && Math.abs(rVal) > 0.45) ? "#FFFFFF" : "#0F172A";
+          hm += `<td class="heatmap-cell" data-hx="${vx}" data-hy="${vy}" style="background:${bg};color:${fg}" title="Clicca per plottare ${VAR_META[vx].short} vs ${VAR_META[vy].short}">${rVal.toFixed(2)}</td>`;
+        });
+        hm += `</tr>`;
+      });
+      hm += `</tbody></table>`;
+      document.getElementById("heatmapContainer").innerHTML = hm;
+      document.querySelectorAll(".heatmap-cell").forEach(td => {
+        td.onclick = () => {
+          if (td.dataset.hx === td.dataset.hy) return;
+          state.corrX = td.dataset.hx;
+          state.corrY = td.dataset.hy;
+          document.getElementById("corrX").value = state.corrX;
+          document.getElementById("corrY").value = state.corrY;
+          clearCorrPreset();
+          renderCorrelations(lastAgg);
+        };
+      });
+
+      // Age Correlation Dual Line
+      const ageIdxs = [...state.ages].sort((a,b) => a - b);
+      makeChart("chartAgeCorr", {
+        type: "line",
+        data: {
+          labels: ageIdxs.map(i => RAW_DATA.ages[i]),
+          datasets: [
+            { label: "Durata media assenza (gg)", data: ageIdxs.map(i => +agg.byAge[i].gmed.toFixed(1)), borderColor: "#002D5C", backgroundColor: "rgba(0,45,92,0.1)", fill: true, borderWidth: 2.5, yAxisID: "y", tension: 0.25, pointRadius: 5 },
+            { label: "Tasso permanenza (%)", data: ageIdxs.map(i => +agg.byAge[i].perm_pct.toFixed(1)), borderColor: "#DC2626", backgroundColor: "#DC2626", borderWidth: 2.5, yAxisID: "y1", tension: 0.25, pointRadius: 5 }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          interaction: { mode: "index", intersect: false },
+          plugins: { legend: { position: "bottom", labels: { boxWidth: 12, font: { size: 11 } } } },
+          scales: {
+            y:  { beginAtZero: true, title: { display: true, text: "Giorni medi assenza", font: { size: 11 } }, grid: { color: "#E2E8F0" } },
+            y1: { beginAtZero: true, position: "right", grid: { drawOnChartArea: false }, ticks: { callback: v => v + "%" }, title: { display: true, text: "Permanenza %", color: "#DC2626", font: { size: 11 } } }
+          }
+        }
+      });
+    }
+
+    // TAB 3: 13 SAFETY ENGINEERING THEMES & GG TARIFFARI
+    function renderThemesTab(agg) {
+      const rows = SAFETY_THEMES.map(th => {
+        const sum = emptyBucket();
+        th.codes.forEach(c => {
+          const b = agg.allAtecoForThemes[ATECO_IDX[c]];
+          if (!b) return;
+          sum.den += b.den; sum.acc += b.acc; sum.m_acc += b.m_acc;
+          sum.perm += b.perm; sum.rd += b.rd; sum.gg += b.gg; sum.ggc += b.ggc;
+          sum.est_acc += b.est_acc;
+        });
+        enrich(sum);
+        return `
+          <tr>
+            <td class="left"><strong>${th.name}</strong></td>
+            <td class="left mono" style="font-size:11px;color:var(--inail-navy)">${th.codes.join(", ")}</td>
+            <td class="left" style="font-size:11.5px;color:var(--slate-500)">${th.norm}</td>
+            <td class="mono">${fmtInt(sum.acc)}</td>
+            <td class="mono" style="color:${sum.m_acc>=30?'#DC2626':'inherit'};font-weight:700">${fmtInt(sum.m_acc)}</td>
+            <td class="mono"><span class="tag ${sum.let_pm>=2.5?'tag-red':(sum.let_pm>=1.5?'tag-amber':'tag-slate')}">${fmtDec(sum.let_pm,2)}‰</span></td>
+            <td class="mono"><span class="tag ${sum.perm_pct>=11?'tag-red':(sum.perm_pct>=8?'tag-amber':'tag-blue')}">${fmtDec(sum.perm_pct,1)}%</span></td>
+            <td class="mono">${fmtDec(sum.gmed,1)} gg</td>
+            <td class="mono">${fmtDec(sum.est_pct,1)}%</td>
+            <td><button class="theme-btn" data-tcodes="${th.codes.join(',')}">Filtra ↗</button></td>
+          </tr>
+        `;
+      }).join("");
+      document.getElementById("themesTbody").innerHTML = rows;
+      document.querySelectorAll(".theme-btn").forEach(btn => {
+        btn.onclick = () => {
+          const cs = btn.dataset.tcodes.split(",");
+          state.ateco = new Set(cs.map(c => ATECO_IDX[c]));
+          state.activePreset = null;
+          syncFilterUI();
+          document.querySelector('.tab-btn[data-tab="overview"]').click();
+        };
+      });
+
+      // GG Chart (exclude 0 Attività varie & X Non det or keep all industrial 1..9)
+      const ggItems = RAW_DATA.gg_labels.map((lbl, i) => ({ lbl, i, ...agg.byGG[i] })).filter(x => x.i < 9);
+      ggItems.sort((a,b) => b[state.metric] - a[state.metric]);
+      makeChart("chartGG", {
+        type: "bar",
+        data: {
+          labels: ggItems.map(x => x.lbl),
+          datasets: [
+            { label: METRIC_LABELS[state.metric], data: ggItems.map(x => x[state.metric]), backgroundColor: "rgba(0,45,92,0.8)", borderRadius: 5, yAxisID: "y" },
+            { label: "Indice Letalità (‰)", data: ggItems.map(x => +x.let_pm.toFixed(2)), type: "line", borderColor: "#DC2626", backgroundColor: "#DC2626", borderWidth: 2.5, pointRadius: 5, yAxisID: "y1" }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          interaction: { mode: "index", intersect: false },
+          plugins: { legend: { position: "bottom", labels: { boxWidth: 12, font: { size: 11 } } } },
+          scales: {
+            y:  { beginAtZero: true, grid: { color: "#E2E8F0" } },
+            y1: { beginAtZero: true, position: "right", grid: { drawOnChartArea: false }, ticks: { callback: v => v + "‰" }, title: { display: true, text: "Letalità ‰", color: "#DC2626", font: { size: 11 } } }
+          }
+        }
+      });
+    }
+
+    // TAB 4: PULSE 2026 & DATA TABLE
+    function renderPulseTab(agg) {
+      const items = RAW_DATA.pulse2026.items.map(x => ({
+        ...x,
+        pct: +((x.y2026 - x.y2025) / x.y2025 * 100).toFixed(1)
+      }));
+      makeChart("chartPulse", {
+        type: "bar",
+        data: {
+          labels: items.map(x => x.label),
+          datasets: [{
+            label: `Variazione % ${RAW_DATA.pulse2026.periodo}`,
+            data: items.map(x => x.pct),
+            backgroundColor: items.map(x => x.cat === "mor" ? "rgba(220,38,38,0.85)" : (x.cat === "dem" ? "rgba(217,119,6,0.85)" : "rgba(0,45,92,0.80)")),
+            borderRadius: 5
+          }]
+        },
+        options: {
+          indexAxis: "y", responsive: true, maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: ctx => {
+                  const o = items[ctx.dataIndex];
+                  return `${o.pct >= 0 ? "+" : ""}${o.pct}% (${fmtInt(o.y2025)} → ${fmtInt(o.y2026)})`;
+                }
+              }
+            }
+          },
+          scales: {
+            x: { ticks: { callback: v => (v >= 0 ? "+" : "") + v + "%" }, grid: { color: "#E2E8F0" } },
+            y: { grid: { display: false }, ticks: { font: { size: 11 } } }
+          }
+        }
+      });
+
+      renderAtecoTable(agg);
+    }
+
+    function renderAtecoTable(agg) {
+      const list = RAW_DATA.ateco
+        .map((o, i) => ({ ...o, idx: i, ...agg.byAteco[i] }))
+        .filter(x => state.ateco.has(x.idx) && (x.den > 0 || x.acc > 0));
+
+      const col = state.sortCol, dir = state.sortDir;
+      list.sort((a, b) => col === "code" ? dir * a.code.localeCompare(b.code) : dir * (a[col] - b[col]));
+
+      const maxAcc = Math.max(...list.map(x => x.acc), 1);
+      document.getElementById("atecoTbody").innerHTML = list.map(x => `
+        <tr>
+          <td class="left"><strong>${x.code}</strong> · ${x.label.replace(x.code + " – ", "")}</td>
+          <td class="mono">${fmtInt(x.den)}</td>
+          <td class="mono"><span class="bar-mini" style="width:${Math.max(4, Math.round(52*x.acc/maxAcc))}px"></span>${fmtInt(x.acc)}</td>
+          <td class="mono" style="font-weight:700;color:${x.m_acc>0?'#DC2626':'inherit'}">${fmtInt(x.m_acc)}</td>
+          <td class="mono">${fmtDec(x.let_pm, 2)}‰</td>
+          <td class="mono">${fmtInt(x.perm)}</td>
+          <td class="mono"><span class="tag ${x.perm_pct>=12?'tag-red':(x.perm_pct>=8?'tag-amber':'tag-slate')}">${fmtDec(x.perm_pct, 1)}%</span></td>
+          <td class="mono">${fmtInt(x.rd)}</td>
+          <td class="mono">${fmtDec(x.gmed, 1)}</td>
+          <td class="mono">${fmtDec(x.est_pct, 1)}%</td>
+          <td class="mono">${fmtDec(x.ov45_pct, 1)}%</td>
+        </tr>
+      `).join("");
+    }
+
+    function exportCurrentCSV() {
+      if (!lastAgg) return;
+      const list = RAW_DATA.ateco
+        .map((o, i) => ({ ...o, idx: i, ...lastAgg.byAteco[i] }))
+        .filter(x => state.ateco.has(x.idx) && x.den > 0)
+        .sort((a,b) => b.acc - a.acc);
+      const header = ["Codice_ATECO","Descrizione","Denunce","Accertati","Mortali_Accertati","Letalita_permille","Menomazioni_Permanenti","Permanenza_pct","Rendite_16pct","Giorni_Indennizzati","Giorni_Medi","Estero_pct","Over45_pct"];
+      const rows = list.map(x => [
+        x.code, `"${x.label.replace(/"/g,'""')}"`, x.den, x.acc, x.m_acc,
+        x.let_pm.toFixed(2), x.perm, x.perm_pct.toFixed(1), x.rd, x.gg,
+        x.gmed.toFixed(1), x.est_pct.toFixed(1), x.ov45_pct.toFixed(1)
+      ].join(";"));
+      const csv = "\uFEFF" + header.join(";") + "\n" + rows.join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      trackGC("action/export-csv-infortuni", "Export CSV Infortuni");
+      a.download = "inail_dati_filtrati_sicurezza.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+
+    // TAB 5: MALATTIE PROFESSIONALI & TEMA 10 RUMORE / IPOACUSIA
+    function emptyMp() { return { den:0, acc:0, ca:0, rd:0, grs:0, grc:0 }; }
+    function addMp(b, i) {
+      b.den += MP_DEN[i]; b.acc += MP_ACC[i];
+      b.ca  += MP_CA[i];  b.rd  += MP_RD[i];
+      b.grs += MP_GRS[i]; b.grc += MP_GRC[i];
+    }
+    function enrichMp(b) {
+      b.perm = b.ca + b.rd;
+      b.acc_pct = b.den > 0 ? (100 * b.acc / b.den) : 0;
+      b.perm_of_acc = b.acc > 0 ? (100 * b.perm / b.acc) : 0;
+      b.rd_of_acc = b.acc > 0 ? (100 * b.rd / b.acc) : 0;
+      b.gmed = b.grc > 0 ? (b.grs / b.grc) : 0;
+      return b;
+    }
+
+    let lastMpAgg = null;
+    function queryMpCube() {
+      const yOk = new Uint8Array(N_YEARS); state.years.forEach(v => yOk[v] = 1);
+      const rOk = new Uint8Array(21);
+      if (state.geo === "all") rOk.fill(1);
+      else if (state.geo.startsWith("area:")) {
+        const ar = Number(state.geo.split(":")[1]);
+        RAW_DATA.regs.forEach((o, idx) => { if (o.area === ar) rOk[idx] = 1; });
+      } else if (state.geo.startsWith("reg:")) {
+        rOk[Number(state.geo.split(":")[1])] = 1;
+      }
+      const natF = state.nat === "all" ? -1 : Number(state.nat);
+      const genF = state.mpGender === "all" ? -1 : Number(state.mpGender);
+
+      const sOk = new Uint8Array(14);
+      if (state.mpSector === "all") sOk.fill(1);
+      else if (state.mpSector === "ind") {
+        // Indices 0..9 are industrial/manufacturing/construction/energy sectors
+        for (let k = 0; k <= 9; k++) sOk[k] = 1;
+      } else {
+        sOk[Number(state.mpSector)] = 1;
+      }
+
+      const pOk = new Uint8Array(7);
+      if (state.mpFocus === "rumore") pOk[0] = 1;
+      else if (state.mpFocus === "orecchio") { pOk[0] = 1; pOk[1] = 1; }
+      else pOk.fill(1);
+
+      const tot = emptyMp();
+      const allMpTot = emptyMp(); // All pathology groups in same geo/year/nat/gen/sector for share calculation
+      const byYear = Array.from({length: N_YEARS}, emptyMp);
+      const byGroup = Array.from({length: 7}, emptyMp);
+      const bySector = Array.from({length: 14}, emptyMp);
+      const byReg = Array.from({length: 21}, emptyMp);
+
+      for (let i = 0; i < MP_N; i++) {
+        if (!yOk[MP_Y[i]] || !rOk[MP_R[i]]) continue;
+        if (natF !== -1 && MP_NAT[i] !== natF) continue;
+        if (genF !== -1 && MP_G[i] !== genF) continue;
+        if (!sOk[MP_S[i]]) continue;
+
+        addMp(allMpTot, i);
+        addMp(byGroup[MP_P[i]], i);
+        if (!pOk[MP_P[i]]) continue;
+
+        addMp(tot, i);
+        addMp(byYear[MP_Y[i]], i);
+        addMp(bySector[MP_S[i]], i);
+        addMp(byReg[MP_R[i]], i);
+      }
+
+      enrichMp(tot); enrichMp(allMpTot);
+      byYear.forEach(enrichMp);
+      byGroup.forEach(enrichMp);
+      bySector.forEach(enrichMp);
+      byReg.forEach(enrichMp);
+      return { tot, allMpTot, byYear, byGroup, bySector, byReg };
+    }
+
+    function renderMpTab() {
+      const mp = queryMpCube();
+      lastMpAgg = mp;
+      const t = mp.tot;
+      const activeY = [...state.years].sort((a,b) => a - b);
+      const labelsY = activeY.map(i => RAW_DATA.years[i]);
+      const denY = activeY.map(i => mp.byYear[i].den);
+      const accY = activeY.map(i => mp.byYear[i].acc);
+
+      const focusShort = state.mpFocus === "rumore" ? "Ipoacusia da Rumore (H83.3)" : (state.mpFocus === "orecchio" ? "Malattie Orecchio (H60–H95)" : "Tutte le Malattie Prof.");
+      const pctDelta = denY.length > 1 && denY[0] > 0 ? ((denY[denY.length - 1] - denY[0]) / denY[0] * 100) : 0;
+      const reg = linReg(activeY.map((_, idx) => idx), denY);
+
+      // KPIs
+      document.getElementById("mpKpi1Title").textContent = "Denunce · " + (state.mpFocus === "rumore" ? "Ipoacusia Rumore" : (state.mpFocus === "orecchio" ? "Orecchio H60–H95" : "Tutte le MP"));
+      document.getElementById("mpKpi1Val").textContent = fmtInt(t.den);
+      document.getElementById("mpKpi1Sub").textContent = activeY.length > 1 ? `${labelsY[0]}→${labelsY[labelsY.length-1]}` : `Anno ${labelsY[0]}`;
+      document.getElementById("mpKpi1Tag").textContent = activeY.length > 1 ? `${pctDelta >= 0 ? "+" : ""}${fmtDec(pctDelta,1)}%` : "Singolo anno";
+
+      document.getElementById("mpKpi2Val").textContent = fmtInt(t.acc);
+      document.getElementById("mpKpi2Tag").textContent = `${fmtDec(t.acc_pct,1)}% den.`;
+
+      document.getElementById("mpKpi3Val").textContent = fmtInt(t.perm);
+      document.getElementById("mpKpi3Sub").textContent = `Capitale: ${fmtInt(t.ca)}`;
+      document.getElementById("mpKpi3Tag").textContent = `${fmtDec(t.perm_of_acc,1)}% acc.`;
+
+      document.getElementById("mpKpi4Val").textContent = fmtInt(t.rd);
+      document.getElementById("mpKpi4Tag").textContent = `${fmtDec(t.rd_of_acc,1)}% acc.`;
+
+      document.getElementById("mpKpi5Val").textContent = fmtDec(t.gmed, 1) + "%";
+      document.getElementById("mpKpi5Tag").textContent = `${fmtInt(t.grc)} valutati`;
+
+      const shareDen = mp.allMpTot.den > 0 ? (100 * t.den / mp.allMpTot.den) : 0;
+      const shareAcc = mp.allMpTot.acc > 0 ? (100 * t.acc / mp.allMpTot.acc) : 0;
+      document.getElementById("mpKpi6Val").textContent = fmtDec(shareDen, 1) + "%";
+      document.getElementById("mpKpi6Sub").textContent = `Su ${fmtInt(mp.allMpTot.den)} MP tot.`;
+      document.getElementById("mpKpi6Tag").textContent = `${fmtDec(shareAcc, 1)}% acc.`;
+
+      // Insights Banner
+      const secList = MP_DATA.sectors.map((s, i) => ({ ...s, idx: i, ...mp.bySector[i] })).filter(x => x.code !== "ND" && x.acc > 0).sort((a,b) => b.acc - a.acc);
+      const top1 = secList[0], top2 = secList[1];
+      const top2Share = (top1 && top2 && t.acc > 0) ? (100 * (top1.acc + top2.acc) / t.acc) : 0;
+      const mpIns = [
+        `<li><strong>Impennata ${labelsY[0]}→${labelsY[labelsY.length-1]}:</strong> le denunce di <strong>${focusShort}</strong> sono cresciute del <strong>${pctDelta >= 0 ? "+" : ""}${fmtDec(pctDelta,1)}%</strong> (${fmtInt(denY[0])} → ${fmtInt(denY[denY.length-1])}), con <strong>${fmtInt(t.perm)} indennizzi permanenti</strong> (${fmtDec(t.perm_of_acc,1)}% dei casi riconosciuti).</li>`,
+        top1 ? `<li><strong>Concentrazione settoriale:</strong> <strong>${top1.label}</strong> (${fmtInt(top1.acc)} accertati)${top2 ? ` e <strong>${top2.label}</strong> (${fmtInt(top2.acc)})` : ""} concentrano il <strong>${fmtDec(top2Share,1)}%</strong> dei casi riconosciuti con settore noto.</li>` : "",
+        `<li><strong>Danno biologico irreversibile:</strong> <strong>${fmtInt(t.rd)} lavoratori</strong> hanno riportato una menomazione grave da rendita diretta (≥16%); il grado medio sui casi valutati è pari al <strong>${fmtDec(t.gmed,1)}%</strong>.</li>`,
+        `<li><strong>Connessione Tema 10 (Otoprotettori su misura &amp; Fit Testing):</strong> i dati confermano che cuffie e tappi monouso non garantiscono protezione costante sul turno; gli otoprotettori su misura con attenuazione controllata e <em>fit testing</em> (EN 458 / EN 352) riducono sia l'ipoacusia sia l'iperprotezione.</li>`
+      ].filter(Boolean);
+      document.getElementById("mpAutoInsights").innerHTML = mpIns.join("");
+
+      // Chart MP 1: Trend + OLS
+      const olsY = activeY.map((_, idx) => Math.max(0, reg.intercept + reg.slope * idx));
+      document.getElementById("mpTrendTitle").textContent = `Serie Storica (${labelsY[0]}–${labelsY[labelsY.length-1]}) · ${focusShort}`;
+      document.getElementById("mpTrendBadge").textContent = activeY.length > 1
+        ? `Slope: ${reg.slope >= 0 ? "+" : ""}${fmtInt(reg.slope)}/anno · R²=${reg.r2.toFixed(2)}`
+        : `Anno ${labelsY[0]}`;
+
+      makeChart("chartMpTrend", {
+        type: "bar",
+        data: {
+          labels: labelsY,
+          datasets: [
+            { label: "Denunce protocollate", data: denY, backgroundColor: "rgba(217,119,6,0.82)", borderRadius: 6, order: 3 },
+            { label: "Casi accertati positivi", data: accY, backgroundColor: "rgba(0,45,92,0.88)", borderRadius: 6, order: 2 },
+            { label: "Retta di tendenza denunce (OLS)", data: olsY, type: "line", borderColor: "#DC2626", borderDash: [6,4], borderWidth: 2.5, pointRadius: 0, order: 1 }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          interaction: { mode: "index", intersect: false },
+          plugins: { legend: { position: "bottom", labels: { boxWidth: 12, font: { size: 11 } } } },
+          scales: { y: { beginAtZero: true, grid: { color: "#E2E8F0" } } }
+        }
+      });
+
+      // Chart MP 2: Pathology Groups Comparison
+      const grpItems = MP_DATA.groups.map((g, i) => ({ ...g, i, ...mp.byGroup[i] })).filter(x => x.den > 0).sort((a,b) => b.den - a.den);
+      makeChart("chartMpGroups", {
+        type: "bar",
+        data: {
+          labels: grpItems.map(x => x.label.split(" (")[0]),
+          datasets: [{
+            label: `Denunce ${RAW_DATA.years[0]}–${RAW_DATA.years[RAW_DATA.years.length-1]}`,
+            data: grpItems.map(x => x.den),
+            backgroundColor: grpItems.map(x => x.code === "RUMORE" ? "rgba(220,38,38,0.88)" : (x.code === "OREC_ALT" ? "rgba(217,119,6,0.85)" : "rgba(100,116,139,0.55)")),
+            borderRadius: 5
+          }]
+        },
+        options: {
+          indexAxis: "y", responsive: true, maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                afterLabel: ctx => {
+                  const o = grpItems[ctx.dataIndex];
+                  return [`Accertati: ${fmtInt(o.acc)} (${fmtDec(o.acc_pct,1)}%)`, `Permanenti: ${fmtInt(o.perm)} (Rendite ≥16%: ${fmtInt(o.rd)})`, `Grado medio: ${fmtDec(o.gmed,1)}%`];
+                }
+              }
+            }
+          },
+          scales: { x: { beginAtZero: true, grid: { color: "#E2E8F0" } }, y: { grid: { display: false }, ticks: { font: { size: 11 } } } }
+        }
+      });
+
+      // Chart MP 3: Sectors (Recognized positive cases)
+      const topSec = secList.slice(0, 12);
+      makeChart("chartMpSectors", {
+        type: "bar",
+        data: {
+          labels: topSec.map(x => x.label.length > 34 ? x.label.slice(0,33) + "…" : x.label),
+          datasets: [{
+            label: "Casi accertati positivi",
+            data: topSec.map(x => x.acc),
+            backgroundColor: topSec.map(x => ["COSTR","METAL","CHIM","ENERG","ALIM","GOMMA"].includes(x.code) ? "rgba(217,119,6,0.85)" : "rgba(0,45,92,0.75)"),
+            borderRadius: 5
+          }]
+        },
+        options: {
+          indexAxis: "y", responsive: true, maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                afterLabel: ctx => {
+                  const o = topSec[ctx.dataIndex];
+                  return [`Indennizzi permanenti: ${fmtInt(o.perm)} (${fmtDec(o.perm_of_acc,1)}% acc.)`, `Rendite gravi ≥16%: ${fmtInt(o.rd)} · Grado medio: ${fmtDec(o.gmed,1)}%`];
+                }
+              }
+            }
+          },
+          scales: { x: { beginAtZero: true, grid: { color: "#E2E8F0" } }, y: { grid: { display: false }, ticks: { font: { size: 11 } } } }
+        }
+      });
+
+      // Chart MP 4: Top 12 Regions
+      const topReg = RAW_DATA.regs.map((r, i) => ({ ...r, ...mp.byReg[i] })).filter(x => x.acc > 0).sort((a,b) => b.acc - a.acc).slice(0, 12);
+      makeChart("chartMpRegions", {
+        type: "bar",
+        data: {
+          labels: topReg.map(x => x.label),
+          datasets: [{
+            label: "Casi accertati positivi",
+            data: topReg.map(x => x.acc),
+            backgroundColor: "rgba(0,45,92,0.82)",
+            borderRadius: 5
+          }]
+        },
+        options: {
+          indexAxis: "y", responsive: true, maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                afterLabel: ctx => {
+                  const o = topReg[ctx.dataIndex];
+                  return [`Denunce: ${fmtInt(o.den)} (${fmtDec(o.acc_pct,1)}% ric.)`, `Permanenti: ${fmtInt(o.perm)} · Grado medio: ${fmtDec(o.gmed,1)}%`];
+                }
+              }
+            }
+          },
+          scales: { x: { beginAtZero: true, grid: { color: "#E2E8F0" } }, y: { grid: { display: false }, ticks: { font: { size: 11 } } } }
+        }
+      });
+
+      // Table MP Sectors
+      const allSecRows = MP_DATA.sectors.map((s, i) => ({ ...s, ...mp.bySector[i] })).filter(x => x.den > 0).sort((a,b) => b.acc - a.acc || b.den - a.den);
+      document.getElementById("mpSectorTbody").innerHTML = allSecRows.map(x => `
+        <tr>
+          <td class="left"><strong>${x.label}</strong></td>
+          <td class="mono">${fmtInt(x.den)}</td>
+          <td class="mono">${fmtInt(x.acc)}</td>
+          <td class="mono">${fmtInt(x.ca)}</td>
+          <td class="mono" style="color:${x.rd>=100?'#DC2626':'inherit'};font-weight:700">${fmtInt(x.rd)}</td>
+          <td class="mono"><span class="tag ${x.perm_of_acc>=70?'tag-red':(x.perm_of_acc>=50?'tag-amber':'tag-slate')}">${fmtDec(x.perm_of_acc,1)}%</span></td>
+          <td class="mono">${x.gmed > 0 ? fmtDec(x.gmed,1) + "%" : "—"}</td>
+        </tr>
+      `).join("");
+
+      // Chart MP 5: Pulse 2026
+      const pItems = MP_DATA.pulse2026.items.map(x => ({ ...x, pct: +((x.y2026 - x.y2025) / x.y2025 * 100).toFixed(1) }));
+      makeChart("chartMpPulse", {
+        type: "bar",
+        data: {
+          labels: pItems.map(x => x.label),
+          datasets: [{
+            label: `Variazione % ${MP_DATA.pulse2026.periodo}`,
+            data: pItems.map(x => x.pct),
+            backgroundColor: pItems.map(x => x.cat === "ear" ? "rgba(220,38,38,0.88)" : (x.cat === "dem" ? "rgba(217,119,6,0.85)" : "rgba(0,45,92,0.78)")),
+            borderRadius: 5
+          }]
+        },
+        options: {
+          indexAxis: "y", responsive: true, maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: ctx => {
+                  const o = pItems[ctx.dataIndex];
+                  return `${o.pct >= 0 ? "+" : ""}${o.pct}% (${fmtInt(o.y2025)} → ${fmtInt(o.y2026)})`;
+                }
+              }
+            }
+          },
+          scales: {
+            x: { ticks: { callback: v => (v >= 0 ? "+" : "") + v + "%" }, grid: { color: "#E2E8F0" } },
+            y: { grid: { display: false }, ticks: { font: { size: 11 } } }
+          }
+        }
+      });
+    }
+
+    function exportMpCSV() {
+      if (!lastMpAgg) return;
+      const rows = MP_DATA.sectors.map((s, i) => ({ ...s, ...lastMpAgg.bySector[i] })).filter(x => x.den > 0).sort((a,b) => b.acc - a.acc);
+      const header = ["Codice_Settore","Descrizione_Settore","Denunce","Accertati_Positivi","Capitale","Rendite_16pct","Indennizzi_Permanenti","Indennizzi_pct_Acc","Grado_Medio_Menomazione_pct"];
+      const csvRows = rows.map(x => [x.code, `"${x.label.replace(/"/g,'""')}"`, x.den, x.acc, x.ca, x.rd, x.perm, x.perm_of_acc.toFixed(1), x.gmed.toFixed(1)].join(";"));
+      const csv = "\uFEFF" + header.join(";") + "\n" + csvRows.join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      trackGC("action/export-csv-mp", "Export CSV Malattie Professionali");
+      a.href = url; a.download = "inail_malattie_professionali_rumore.csv"; a.click();
+      URL.revokeObjectURL(url);
+    }
+
+
+    // OBSERVATIONS FORM HANDLER (Direct AJAX via FormSubmit on HTTPS + automatic mailto fallback)
+    const OBS_RECIPIENT = "ping.safety.eng@gmail.com";
+
+    function buildObsContextText() {
+      const activeTabEl = document.querySelector(".tab-btn.active");
+      const tabName = activeTabEl ? activeTabEl.textContent.trim() : "Panoramica";
+      const yrs = [...state.years].sort((a,b) => a - b).map(i => RAW_DATA.years[i]).join(", ");
+      const geo = document.getElementById("filterGeo").selectedOptions[0].textContent;
+      const nat = document.getElementById("filterNat").selectedOptions[0].textContent;
+      const atecoSum = document.getElementById("atecoSummary").textContent;
+      const t = lastAgg ? lastAgg.tot : null;
+      const kpiLine = t
+        ? `Accertati: ${fmtInt(t.acc)} | Mortali: ${fmtInt(t.m_acc)} (${fmtDec(t.let_pm,2)}‰) | Permanenti: ${fmtInt(t.perm)} (${fmtDec(t.perm_pct,1)}%) | Durata media: ${fmtDec(t.gmed,1)} gg`
+        : "N/D";
+      return [
+        `Scheda attiva: ${tabName}`,
+        `Perimetro ATECO: ${atecoSum}`,
+        `Anni: ${yrs} | Territorio: ${geo} | Nazionalità: ${nat}`,
+        `KPI sintetici: ${kpiLine}`
+      ].join("\n");
+    }
+
+    function openObsMailto(name, email, topic, msg, includeCtx) {
+      const subject = `[Osservatorio INAIL] ${topic} – ${name || "Utente"}`;
+      const bodyParts = [
+        `Mittente: ${name || "Non indicato"}`,
+        `Email contatto: ${email || "Non indicata"}`,
+        `Ambito: ${topic}`,
+        "",
+        "Osservazioni:",
+        msg || "(nessun testo inserito)"
+      ];
+      if (includeCtx) {
+        bodyParts.push("", "--- Contesto filtri dashboard ---", buildObsContextText());
+      }
+      const mailtoUrl = `mailto:${OBS_RECIPIENT}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(bodyParts.join("\n"))}`;
+      window.location.href = mailtoUrl;
+    }
+
+    function setObsStatus(type, htmlMsg) {
+      const el = document.getElementById("obsStatus");
+      el.className = "fb-status " + type;
+      el.innerHTML = htmlMsg;
+    }
+
+    function initObsForm() {
+      const form = document.getElementById("obsForm");
+      if (!form) return;
+
+      document.getElementById("btnObsMailto").onclick = () => {
+        const name = document.getElementById("obsName").value.trim();
+        const email = document.getElementById("obsEmail").value.trim();
+        const topic = document.getElementById("obsTopic").value;
+        const msg = document.getElementById("obsMsg").value.trim();
+        const inc = document.getElementById("obsIncludeContext").checked;
+        openObsMailto(name, email, topic, msg, inc);
+        setObsStatus("info", `Client email aperto con destinatario <strong>${OBS_RECIPIENT}</strong>.`);
+      };
+
+      form.onsubmit = async (e) => {
+        e.preventDefault();
+        if (document.getElementById("obsHoney").value) return; // Honeypot
+        const name = document.getElementById("obsName").value.trim();
+        const email = document.getElementById("obsEmail").value.trim();
+        const topic = document.getElementById("obsTopic").value;
+        const msg = document.getElementById("obsMsg").value.trim();
+        const inc = document.getElementById("obsIncludeContext").checked;
+
+        if (!name || !email || !msg || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+          setObsStatus("err", "Compila correttamente Nome/Azienda, un indirizzo Email valido e il campo Osservazioni.");
+          return;
+        }
+
+        // On local file:// protocol, use mailto fallback directly (browsers block CORS/Referer from file://)
+        if (window.location.protocol === "file:") {
+          openObsMailto(name, email, topic, msg, inc);
+          setObsStatus("info", `Dashboard aperta in locale (file://): aperto il client email predefinito verso <strong>${OBS_RECIPIENT}</strong>. Su GitHub Pages (HTTPS) l'invio avviene direttamente dal browser.`);
+          return;
+        }
+
+        const btn = document.getElementById("btnObsSubmit");
+        btn.disabled = true;
+        btn.textContent = "Invio in corso...";
+        setObsStatus("info", "Invio dell'osservazione in corso...");
+
+        const payload = {
+          name,
+          email,
+          _replyto: email,
+          _subject: `[Osservatorio INAIL] ${topic} – ${name}`,
+          _template: "table",
+          _captcha: "false",
+          ambito: topic,
+          osservazioni: msg,
+          contesto_dashboard: inc ? buildObsContextText() : "Non allegato"
+        };
+
+        try {
+          const resp = await fetch(`https://formsubmit.co/ajax/${OBS_RECIPIENT}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "Accept": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          const data = await resp.json().catch(() => ({}));
+          if (resp.ok && (data.success === "true" || data.success === true)) {
+            trackGC("action/send-observation", "Invio Osservazione");
+            setObsStatus("ok", `Osservazione inviata con successo a <strong>${OBS_RECIPIENT}</strong>! Grazie per il contributo.`);
+            form.reset();
+            document.getElementById("obsIncludeContext").checked = true;
+          } else {
+            throw new Error(data.message || "Servizio momentaneamente non disponibile");
+          }
+        } catch (err) {
+          setObsStatus("err", `Invio diretto non riuscito (${err.message}). <a href="#" id="obsFallbackLink" style="color:inherit;text-decoration:underline;">Clicca qui per inviare tramite il tuo client email verso ${OBS_RECIPIENT}</a>.`);
+          const fl = document.getElementById("obsFallbackLink");
+          if (fl) fl.onclick = ev => { ev.preventDefault(); openObsMailto(name, email, topic, msg, inc); };
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "✉ Invia Osservazione";
+        }
+      };
+    }
+
+    // BOOT (supports optional URL hash #overview, #correlations, #themes, #pulse, #mp)
+    function hydrateDynamicMeta() {
+      const y0 = RAW_DATA.years[0], y1 = RAW_DATA.years[RAW_DATA.years.length - 1];
+      const recInf = fmtInt(RAW_DATA.meta.record_totali || 0);
+      const recMp  = fmtInt(MP_DATA.meta.record_totali || 0);
+      const rilSem = RAW_DATA.meta.rilevazione || "N/D";
+      const rilMen = (RAW_DATA.pulse2026 && RAW_DATA.pulse2026.rilevazione) || "N/D";
+      const syncDt = RAW_DATA.meta.ultimo_sync || "";
+      const pulsePer = (RAW_DATA.pulse2026 && RAW_DATA.pulse2026.periodo) || "Polso mensile";
+      const mpPulsePer = (MP_DATA.pulse2026 && MP_DATA.pulse2026.periodo) || pulsePer;
+
+      document.getElementById("headerMetaLine").innerHTML =
+        `Rielaborazione indipendente su Open Data &amp; Open API INAIL ${y0}–${y1} (${recInf} record, ril. ${rilSem}) &amp; polso al ${rilMen}`;
+      document.getElementById("badgeLiveRecords").innerHTML =
+        `<span class="dot"></span> ${recInf} microdati · Open API INAIL`;
+      document.getElementById("pulseChartTitle").textContent = `Polso Congiunturale: Variazione % ${pulsePer}`;
+      document.getElementById("pulseChartSub").textContent =
+        `Dati provvisori ufficiali estratti da INAIL Open API (cadenza mensile, rilevazione al ${rilMen})`;
+      document.getElementById("pulseRilBadge").textContent = `Ril. ${rilMen}`;
+      document.getElementById("mpMetaLine").innerHTML =
+        `<strong>${recMp} microdati reali</strong> consolidati ${y0}–${y1} (ril. ${MP_DATA.meta.rilevazione || rilSem}) + polso al ${rilMen}`;
+      document.getElementById("mpPulseTitle").textContent = `Polso Congiunturale MP (${mpPulsePer})`;
+      document.getElementById("mpPulseSub").textContent = `Dati provvisori ufficiali INAIL Open API al ${rilMen}`;
+
+      const earItem = (MP_DATA.pulse2026 && MP_DATA.pulse2026.items || []).find(x => x.cat === "ear");
+      if (earItem && earItem.y2025 > 0) {
+        const ep = ((earItem.y2026 - earItem.y2025) / earItem.y2025 * 100);
+        document.getElementById("mpPulseBadge").textContent = `Orecchio ${ep >= 0 ? "+" : ""}${fmtDec(ep, 1)}%`;
+      }
+      document.getElementById("footerDataMeta").textContent =
+        `Serie storica ${y0}–${y1} (Archivio storico INAIL 2014–2020 + Open API REST live ril. ${rilSem} + Mensile ril. ${rilMen})` + (syncDt ? ` · Sync ${syncDt}` : "");
+      document.getElementById("footerCountsMeta").textContent =
+        `i microdati Infortuni (${recInf} record) sono integrati nella 5ª scheda con i microdati Malattie Professionali (${recMp} record)`;
+    }
+
+    initControls();
+    hydrateDynamicMeta();
+    initObsForm();
+    const btnMF = document.getElementById("btnMobileFilters");
+    const boxMF = document.getElementById("filtersCollapsible");
+    if (btnMF && boxMF) {
+      btnMF.onclick = () => {
+        const isOpen = boxMF.classList.toggle("open");
+        btnMF.setAttribute("aria-expanded", String(isOpen));
+        document.getElementById("mobileFilterIcon").textContent = isOpen ? "Nascondi ▴" : "Mostra ▾";
+      };
+    }
+    const initHash = (window.location.hash || "").replace("#", "");
+    if (["overview","correlations","themes","pulse","mp"].includes(initHash)) {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === initHash));
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === "tab-" + initHash));
+    }
+    renderAll();
+  </script>
+  <script data-goatcounter="https://ping-safety-eng.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

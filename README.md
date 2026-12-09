@@ -1,9 +1,9 @@
 # Osservatorio Open Data INAIL · Messa in Sicurezza dei Luoghi di Lavoro
 
-[![Open Data INAIL](https://img.shields.io/badge/Dati-Open%20Data%20INAIL%20(IODL%20v2.0)-002D5C?style=flat-square)](https://dati.inail.it/portale/it/gli-open-data-inail/dati-storici/infortuni-sul-lavoro.html?page=1)
-[![Microdati Infortuni](https://img.shields.io/badge/Infortuni%202020--2024-3.024.370%20record-0B5ED7?style=flat-square)](#fonti-ufficiali-e-metodologia)
-[![Malattie Professionali](https://img.shields.io/badge/Malattie%20Prof.%202020--2024-321.703%20record-D97706?style=flat-square)](#5-malattie-professionali--tema-10-rumore-e-ipoacusia)
-[![Aggiornamento 2026](https://img.shields.io/badge/Polso%20Congiunturale-Ott.%202026-DC2626?style=flat-square)](#evidenze-principali)
+[![Open API INAIL](https://img.shields.io/badge/Aggiornamento-INAIL%20Open%20API%20%2B%20GitHub%20Actions-002D5C?style=flat-square&logo=githubactions)](https://dati.inail.it/portale/it/dataset/open-api.html)
+[![Microdati Infortuni](https://img.shields.io/badge/Infortuni%202014--2025-7.502.042%20record-0B5ED7?style=flat-square)](#fonti-ufficiali-normativa-e-metodologia)
+[![Malattie Professionali](https://img.shields.io/badge/Malattie%20Prof.%202014--2025-775.152%20record-D97706?style=flat-square)](#4-malattie-professionali--focus-tema-10-rumore--ipoacusia-icd-10-h833)
+[![Aggiornamento 2026](https://img.shields.io/badge/Rilevazione-Sem.%2030%2F04%2F2026%20%7C%20Mens.%2031%2F10%2F2026-DC2626?style=flat-square)](#aggiornamento-automatico-tramite-inail-open-api)
 [![Zero Backend](https://img.shields.io/badge/Architettura-HTML%20Standalone%20%2F%20GitHub%20Pages-059669?style=flat-square)](#utilizzo-e-pubblicazione)
 [![Licenza AGPLv3](https://img.shields.io/badge/Licenza%20Codice-GNU%20AGPLv3-blue?style=flat-square)](LICENSE)
 [![Live Demo](https://img.shields.io/badge/GitHub%20Pages-osservatorio--inail-002D5C?style=flat-square&logo=github)](https://pingsafety.github.io/osservatorio-inail/)
@@ -67,7 +67,7 @@ Nel perimetro **Industria Core (ATECO `B–F`)**, Gestione *Industria e Servizi*
 | Dimensione | Controllo nella Dashboard | Valore Analitico |
 | :--- | :--- | :--- |
 | **Preset per ambito** | 8 pulsanti 1-click pre-mappati sui 13 ambiti tecnici | Isolamento immediato per rischio (*Cadute*, *LOTO*, *Processo/Chimico*, *Antiscivolo R13*, *ISO 7010*, *Reti Fognarie*) |
-| **Periodo (Anno)** | Multi-selezione `2020–2024` + scorciatoia `Solo 2023–24` | Separazione effetti pandemici 2020–2022 dalla baseline strutturale 2023–2024 |
+| **Periodo (Anno)** | Multi-selezione **12 anni (`2014–2025`)** + scorciatoie `Ultimi 5 anni`, `2014–19` (pre-COVID), `Tutti` | Confronto di lungo periodo pre/post-pandemia e trend decennale |
 | **Codici ATECO** | Multi-select ricercabile su 27 comparti + macro-sezioni | Drill-down su singoli codici 2-digit (`F 41–43`, `C 10–33`, `D 35`, `E 36–39`, `B`, `H 52`) |
 | **Fascia d'età** | `<25`, `25–34`, `35–44`, `45–54`, `55–64`, `65+` + `Solo Over 45` | Evidenzia il moltiplicatore di gravità e durata assenza legato all'invecchiamento |
 | **Tipologia · Modalità** | `Luogo di lavoro (no mezzo)`, `Con mezzo`, `In itinere` | Esclude gli incidenti stradali per isolare i rischi di stabilimento/impianto |
@@ -79,19 +79,40 @@ Nel perimetro **Industria Core (ATECO `B–F`)**, Gestione *Industria e Servizi*
 
 ---
 
+## Aggiornamento Automatico tramite INAIL Open API
+
+La piattaforma si mantiene **costantemente aggiornata in automatico** grazie a un'architettura ibrida alimentata dalle [**INAIL Open API REST ufficiali**](https://dati.inail.it/portale/it/dataset/open-api.html) e orchestrata da **GitHub Actions** ([`.github/workflows/update-inail-data.yml`](.github/workflows/update-inail-data.yml)):
+
+1. **Serie storica consolidata 2014–2020 (`data/archive_2014_2020.json.gz`):** archivio immutabile compresso (~588 KB) estratto dai rilasci storici consolidati INAIL (`2019/02`, `2021/02`, `2025/02`), contenente **4.449.496** infortuni e **400.106** malattie professionali.
+2. **Finestra consolidata più recente (`2021–2025`, ril. `30/04/2026`) + Polso Mensile (`Gen–Ott 2026`, ril. `31/10/2026`):** estratti e aggiornati automaticamente da [`scripts/update_inail_data.py`](scripts/update_inail_data.py) interrogando i 4 endpoint REST ufficiali:
+   - `https://dati.inail.it/api/OpenData/DatiConCadenzaSemestraleInfortuni`
+   - `https://dati.inail.it/api/OpenData/DatiConCadenzaMensileInfortuni`
+   - `https://dati.inail.it/api/OpenData/DatiSemestraliMalattieProfessionaliDataProt`
+   - `https://dati.inail.it/api/OpenData/DatiMensiliMalattieProfessionaliDataProt`
+3. **Schedulazione automatica:** il workflow GitHub Actions viene eseguito il **2 e il 16 di ogni mese** (oltre al trigger manuale `workflow_dispatch`), esegue uno *smart-check* in ~2 secondi sulle `DataRilevazione` correnti e, quando INAIL pubblica nuovi dati, rigenera `index.html` da [`src/dashboard_template.html`](src/dashboard_template.html), valida la sintassi JS e fa commit + re-deploy automatico su GitHub Pages.
+
 ## Utilizzo e Pubblicazione
 
-La dashboard è interamente autocontenuta in **`index.html`** (~1,5 MB) grazie a due cubi OLAP bit-packed incorporati lato client (46.756 celle esatte per gli infortuni + 11.229 celle per le malattie professionali — tempi di ricalcolo < 5 ms su browser moderni):
+La dashboard è interamente autocontenuta in **`index.html`** (~3,5 MB non compressi / ~550 KB gzip su GitHub Pages) grazie a due cubi OLAP bit-packed incorporati lato client (**111.650 celle** esatte per i **7.502.042 infortuni 2014–2025** + **27.785 celle** per le **775.152 malattie professionali 2014–2025** — tempi di ricalcolo < 8 ms su browser moderni):
 
-1. **Uso locale immediato:** scarica il repository e apri `index.html` con un doppio click in Chrome, Edge, Firefox o Safari (nessun server o dipendenza Python/Node richiesta).
-2. **Pubblicazione su GitHub Pages:** attiva **Settings → Pages → Deploy from a branch (`main` / `/root`)** per ottenere una versione web live e condivisibile.
+1. **Uso locale immediato:** scarica il repository e apri `index.html` con un doppio click in Chrome, Edge, Firefox o Safari (nessun server o dipendenza richiesta).
+2. **Pubblicazione su GitHub Pages:** attiva **Settings → Pages → Deploy from a branch (`main` / `/root`)** per ottenere una versione web live e auto-aggiornante.
 
 ### Struttura del Repository
 
 ```text
 .
-├── index.html                           # Dashboard interattiva standalone (entry point GitHub Pages)
+├── index.html                           # Dashboard interattiva standalone 2014-2025 (compilata automaticamente)
 ├── dashboard_inail_sicurezza.html       # Redirect leggero verso index.html (retrocompatibilità)
+├── src/
+│   └── dashboard_template.html          # Template sorgente dinamico HTML/CSS/JS
+├── scripts/
+│   └── update_inail_data.py             # Pipeline zero-dipendenze INAIL Open API + merge storico 2014-2020
+├── data/
+│   ├── archive_2014_2020.json.gz        # Archivio storico consolidato 2014-2020 (compresso)
+│   └── metadata.json                    # Tracciamento date di rilevazione e statistiche ultimo sync
+├── .github/workflows/
+│   └── update-inail-data.yml            # Workflow GitHub Actions (cron bimensile + trigger manuale)
 ├── README.md                            # Documentazione, evidenze, riferimenti e screenshot
 ├── LICENSE                              # Licenza codice (GNU AGPLv3) + attribuzione dati (IODL v2.0)
 └── docs/

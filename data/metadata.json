@@ -1,0 +1,39 @@
+{
+  "consolidated_years": [
+    "2021",
+    "2022",
+    "2023",
+    "2024",
+    "2025"
+  ],
+  "ril_sem_inf": "30/04/2026",
+  "ril_sem_mp": "30/04/2026",
+  "men_year": 2026,
+  "men_prev_year": 2025,
+  "men_max_month": 10,
+  "ril_men_inf": "31/10/2026",
+  "ril_men_mp": "31/10/2026",
+  "all_years": [
+    "2014",
+    "2015",
+    "2016",
+    "2017",
+    "2018",
+    "2019",
+    "2020",
+    "2021",
+    "2022",
+    "2023",
+    "2024",
+    "2025"
+  ],
+  "tot_infortuni": 7502042,
+  "tot_infortuni_api_5y": 3052546,
+  "tot_malattie_professionali": 775152,
+  "tot_mp_api_5y": 375046,
+  "infortuni_cube_cells": 111650,
+  "mp_cube_cells": 27785,
+  "pulse_period": "Gennaio–Ottobre 2026 vs Gennaio–Ottobre 2025",
+  "ultimo_sync_utc": "09/12/2026 17:03 UTC",
+  "open_api_docs": "https://dati.inail.it/portale/it/dataset/open-api.html"
+}
