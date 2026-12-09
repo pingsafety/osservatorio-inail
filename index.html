@@ -157,6 +157,43 @@
     }
     .btn-primary:hover { background: #003E7E; border-color: #003E7E; color: var(--white); }
 
+    .badge-indep {
+      background: #FFFBEB;
+      color: #92400E;
+      border: 1px solid #FCD34D;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+    .disclaimer-strip {
+      background: #FFFBEB;
+      border: 1px solid #FDE68A;
+      border-left: 4px solid #D97706;
+      border-radius: 10px;
+      padding: 10px 16px;
+      margin-bottom: 16px;
+      font-size: 12px;
+      color: #78350F;
+      line-height: 1.45;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .disclaimer-strip strong { color: #451A03; }
+    .title-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
     /* Main Container */
     .container {
       max-width: 1480px;
@@ -762,14 +799,17 @@
   <header>
     <div class="header-inner">
       <div class="brand-group">
-        <a class="logo-link" href="https://dati.inail.it/portale/it/gli-open-data-inail/dati-storici/infortuni-sul-lavoro.html?page=1" target="_blank" rel="noopener noreferrer" title="Apri la fonte ufficiale: Open Data Storici INAIL – Infortuni sul lavoro">
-          <img src="https://dati.inail.it/etc.clientlibs/alma-inail-hub-foundation/clientlibs/clientlib-base/resources/img/logo-inail.svg" alt="Logo INAIL – Open Data Storici Infortuni sul Lavoro" />
-          <span class="logo-caption">Fonte Open Data Storici INAIL ↗</span>
+        <a class="logo-link" href="https://dati.inail.it/portale/it/gli-open-data-inail/dati-storici/infortuni-sul-lavoro.html?page=1" target="_blank" rel="noopener noreferrer" title="Fonte dati: apri il portale ufficiale Open Data Storici INAIL">
+          <img src="https://dati.inail.it/etc.clientlibs/alma-inail-hub-foundation/clientlibs/clientlib-base/resources/img/logo-inail.svg" alt="Fonte dati: Open Data Storici INAIL" />
+          <span class="logo-caption">Fonte dati: Open Data INAIL ↗</span>
         </a>
         <div class="brand-divider"></div>
         <div class="title-block">
-          <h1>Osservatorio Infortuni INAIL · Progetti Messa in Sicurezza</h1>
-          <p>Microdati consolidati Italia 2020–2024 (3.024.370 record, ril. 31/10/2025) &amp; polso congiunturale Ott. 2026 · <strong>Sicurezza Industriale (D.Lgs. 81/08)</strong></p>
+          <div class="title-row">
+            <h1>Osservatorio su Open Data INAIL · Messa in Sicurezza Industriale</h1>
+            <span class="badge-indep">Elaborazione indipendente · Consulente Sicurezza Industriale</span>
+          </div>
+          <p>Rielaborazione indipendente su Open Data pubblici INAIL 2020–2024 (3.024.370 record, ril. 31/10/2025) &amp; polso Ott. 2026 · <strong>Non prodotta da INAIL</strong></p>
         </div>
       </div>
       <div class="header-actions">
@@ -781,6 +821,12 @@
   </header>
 
   <main class="container">
+    <div class="disclaimer-strip" role="note">
+      <div>
+        <strong>Nota di indipendenza:</strong> questa dashboard è un'elaborazione indipendente realizzata da un <strong>Consulente di Sicurezza Industriale</strong> su dati aperti pubblici (Open Data INAIL, licenza IODL v2.0). <strong>Non è un sito né uno strumento ufficiale prodotto da INAIL</strong>: il logo INAIL in intestazione ha il solo scopo di attribuire e collegare la fonte ufficiale dei dati.
+      </div>
+    </div>
+
     <!-- FILTER PANEL -->
     <section class="filter-card">
       <div class="preset-row">
@@ -1385,7 +1431,7 @@
 
   <footer>
     <div>
-      <strong>Fonte dati:</strong> <a href="https://dati.inail.it/portale/it/gli-open-data-inail/dati-storici/infortuni-sul-lavoro.html?page=1" target="_blank" rel="noopener noreferrer">INAIL – Open Data Storici Infortuni sul Lavoro</a> (Semestrale 2025/02, rilevazione 31/10/2025, 21 archivi regionali; Tabelle nazionali mensili Ottobre 2026, rilevazione 31/10/2026). Licenza dati IODL v2.0 · Codice rilasciato sotto licenza <a href="https://github.com/pingsafety/osservatorio-inail/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">GNU AGPLv3</a>.
+      <strong>Autore:</strong> Elaborazione indipendente a cura di un Consulente di Sicurezza Industriale (non affiliato né prodotto da INAIL) · <strong>Fonte dati:</strong> <a href="https://dati.inail.it/portale/it/gli-open-data-inail/dati-storici/infortuni-sul-lavoro.html?page=1" target="_blank" rel="noopener noreferrer">INAIL – Open Data Storici Infortuni sul Lavoro</a> (Semestrale 2025/02, rilevazione 31/10/2025, 21 archivi regionali; Tabelle nazionali mensili Ottobre 2026, rilevazione 31/10/2026). Licenza dati IODL v2.0 · Codice rilasciato sotto licenza <a href="https://github.com/pingsafety/osservatorio-inail/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">GNU AGPLv3</a>.
     </div>
     <div>
       Nota metodologica: i microdati Infortuni (3.024.370 record) sono integrati nella 5ª scheda con i microdati ufficiali <a href="https://dati.inail.it/portale/it/gli-open-data-inail/dati-storici/malattie-professionali.html?page=1" target="_blank" rel="noopener noreferrer">Open Data Malattie Professionali</a> (321.703 record, codici ICD-10 H83.3 / Agente Rumore).

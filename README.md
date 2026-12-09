@@ -10,7 +10,8 @@
 
 Dashboard interattiva **100% standalone (zero backend)** per l'esplorazione statistica, l'analisi di tendenze e la ricerca di correlazioni sugli **Open Data storici INAIL** (*Infortuni sul lavoro* e *Malattie Professionali*), progettata a supporto dei progetti di ingegneria della sicurezza nei luoghi di lavoro (**D.Lgs. 81/2008**, **D.L. 159/2025**, **Regolamento Macchine UE 2023/1230** e norme tecniche **UNI-EN / ISO**).
 
-> **Accesso rapido alla fonte ufficiale:** cliccando sul logo **INAIL** nell'intestazione della dashboard si apre direttamente il portale [Open Data Storici INAIL – Infortuni sul lavoro](https://dati.inail.it/portale/it/gli-open-data-inail/dati-storici/infortuni-sul-lavoro.html?page=1).
+> [!IMPORTANT]
+> **Avviso di indipendenza:** Questa dashboard è un'elaborazione **indipendente** realizzata da un **Consulente di Sicurezza Industriale** a partire dagli Open Data pubblici rilasciati da INAIL (licenza IODL v2.0). **Non è prodotta né affiliata con INAIL**: il logo INAIL nell'intestazione è utilizzato esclusivamente per citare e collegare direttamente la fonte ufficiale [Open Data Storici INAIL – Infortuni sul lavoro](https://dati.inail.it/portale/it/gli-open-data-inail/dati-storici/infortuni-sul-lavoro.html?page=1).
 
 ---
 
