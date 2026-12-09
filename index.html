@@ -1592,7 +1592,7 @@
       <strong>Autore:</strong> Elaborazione indipendente a cura di un Consulente di Sicurezza Industriale (non affiliato né prodotto da INAIL) · <strong>Fonte dati:</strong> <a href="https://dati.inail.it/portale/it/gli-open-data-inail/dati-storici/infortuni-sul-lavoro.html?page=1" target="_blank" rel="noopener noreferrer">INAIL – Open Data Storici Infortuni sul Lavoro</a> (Semestrale 2025/02, rilevazione 31/10/2025, 21 archivi regionali; Tabelle nazionali mensili Ottobre 2026, rilevazione 31/10/2026). Licenza dati IODL v2.0 · Codice rilasciato sotto licenza <a href="https://github.com/pingsafety/osservatorio-inail/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">GNU AGPLv3</a>.
     </div>
     <div>
-      Nota metodologica: i microdati Infortuni (3.024.370 record) sono integrati nella 5ª scheda con i microdati ufficiali <a href="https://dati.inail.it/portale/it/gli-open-data-inail/dati-storici/malattie-professionali.html?page=1" target="_blank" rel="noopener noreferrer">Open Data Malattie Professionali</a> (321.703 record, codici ICD-10 H83.3 / Agente Rumore).
+      Nota metodologica: i microdati Infortuni (3.024.370 record) sono integrati nella 5ª scheda con i microdati ufficiali <a href="https://dati.inail.it/portale/it/gli-open-data-inail/dati-storici/malattie-professionali.html?page=1" target="_blank" rel="noopener noreferrer">Open Data Malattie Professionali</a> (321.703 record, codici ICD-10 H83.3 / Agente Rumore). Statistiche di visita anonime e prive di cookie tramite GoatCounter.
     </div>
   </footer>
 
@@ -1738,6 +1738,14 @@
     };
 
     const fmtInt = n => Math.round(n).toLocaleString("it-IT", { useGrouping: "always" });
+
+    // Privacy-friendly GoatCounter event helper (no cookies, ignored on localhost/file://)
+    function trackGC(path, title) {
+      if (window.location.protocol === "file:") return;
+      if (window.goatcounter && typeof window.goatcounter.count === "function") {
+        window.goatcounter.count({ path, title, event: true });
+      }
+    }
     const fmtDec = (n, d=1) => Number(n).toLocaleString("it-IT", { minimumFractionDigits: d, maximumFractionDigits: d });
 
     // CHART INSTANCES
@@ -1903,6 +1911,7 @@
           document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
           btn.classList.add("active");
           document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+          trackGC("tab/" + btn.dataset.tab, btn.textContent.trim());
           renderAll();
         };
       });
@@ -1960,6 +1969,7 @@
       state.ateco = new Set(p.codes.map(c => ATECO_IDX[c]));
       state.mods  = new Set(p.mods);
       state.activePreset = key;
+      trackGC("preset/" + key, p.label);
       syncFilterUI();
       renderAll();
     }
@@ -2686,6 +2696,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
+      trackGC("action/export-csv-infortuni", "Export CSV Infortuni");
       a.download = "inail_dati_filtrati_sicurezza.csv";
       a.click();
       URL.revokeObjectURL(url);
@@ -2989,6 +3000,7 @@
       const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
+      trackGC("action/export-csv-mp", "Export CSV Malattie Professionali");
       a.href = url; a.download = "inail_malattie_professionali_rumore.csv"; a.click();
       URL.revokeObjectURL(url);
     }
@@ -3099,6 +3111,7 @@
           });
           const data = await resp.json().catch(() => ({}));
           if (resp.ok && (data.success === "true" || data.success === true)) {
+            trackGC("action/send-observation", "Invio Osservazione");
             setObsStatus("ok", `Osservazione inviata con successo a <strong>${OBS_RECIPIENT}</strong>! Grazie per il contributo.`);
             form.reset();
             document.getElementById("obsIncludeContext").checked = true;
@@ -3135,5 +3148,6 @@
     }
     renderAll();
   </script>
+  <script data-goatcounter="https://ping-safety-eng.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>
