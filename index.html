@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Osservatorio Open Data INAIL · Messa in Sicurezza Luoghi di Lavoro (PU.MA. Project)</title>
+  <title>Osservatorio Open Data INAIL · Messa in Sicurezza nei Luoghi di Lavoro</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
@@ -769,7 +769,7 @@
         <div class="brand-divider"></div>
         <div class="title-block">
           <h1>Osservatorio Infortuni INAIL · Progetti Messa in Sicurezza</h1>
-          <p>Microdati consolidati Italia 2020–2024 (3.024.370 record, ril. 31/10/2025) &amp; polso congiunturale Ott. 2026 · Perimetro <strong>PU.MA. Project</strong></p>
+          <p>Microdati consolidati Italia 2020–2024 (3.024.370 record, ril. 31/10/2025) &amp; polso congiunturale Ott. 2026 · <strong>Sicurezza Industriale (D.Lgs. 81/08)</strong></p>
         </div>
       </div>
       <div class="header-actions">
@@ -784,7 +784,7 @@
     <!-- FILTER PANEL -->
     <section class="filter-card">
       <div class="preset-row">
-        <span class="preset-label">Preset rapidi PU.MA. Project:</span>
+        <span class="preset-label">Preset rapidi per ambito di rischio:</span>
         <button class="preset-btn active" data-preset="ind_core">Industria Core (B–F)</button>
         <button class="preset-btn" data-preset="all_italy">Tutta Italia (Tutte le gestioni)</button>
         <button class="preset-btn" data-preset="cadute">Temi 3–6 · Cadute dall'alto &amp; Scale</button>
@@ -929,7 +929,7 @@
     <nav class="tabs-bar">
       <button class="tab-btn active" data-tab="overview">1. Panoramica &amp; Tendenze</button>
       <button class="tab-btn" data-tab="correlations">2. Correlazioni &amp; Statistica</button>
-      <button class="tab-btn" data-tab="puma">3. Matrice 13 Temi PU.MA.</button>
+      <button class="tab-btn" data-tab="themes">3. Matrice 13 Ambiti Sicurezza</button>
       <button class="tab-btn" data-tab="pulse">4. Polso 2026 &amp; Tabella</button>
       <button class="tab-btn" data-tab="mp" style="color:#B45309">5. Malattie Prof. · Tema 10 Rumore</button>
     </nav>
@@ -1079,20 +1079,20 @@
       </div>
     </section>
 
-    <!-- TAB 3: MATRICE 13 TEMI PU.MA. PROJECT -->
-    <section class="tab-panel" id="tab-puma">
+    <!-- TAB 3: MATRICE 13 AMBITI DI MESSA IN SICUREZZA -->
+    <section class="tab-panel" id="tab-themes">
       <div class="card" style="margin-bottom:18px;">
         <div class="card-header">
           <div>
-            <div class="card-title">Correlazione Dinamica: I 13 Temi del Documento PU.MA. Project × Microdati INAIL</div>
+            <div class="card-title">Correlazione Dinamica: I 13 Ambiti Tecnici di Messa in Sicurezza × Microdati INAIL</div>
             <div class="card-sub">I numeri si aggiornano in tempo reale in base a Periodo, Età, Modalità, Nazionalità e Territorio selezionati nei filtri superiori</div>
           </div>
         </div>
         <div class="table-wrap">
-          <table class="data-table" id="pumaTable">
+          <table class="data-table" id="themesTable">
             <thead>
               <tr>
-                <th class="left"># &amp; Tema PU.MA. Project</th>
+                <th class="left"># &amp; Ambito Tecnico di Sicurezza</th>
                 <th class="left">ATECO Correlati</th>
                 <th class="left">Normativa / Soluzione</th>
                 <th>Accertati</th>
@@ -1104,7 +1104,7 @@
                 <th>Azione</th>
               </tr>
             </thead>
-            <tbody id="pumaTbody"></tbody>
+            <tbody id="themesTbody"></tbody>
           </table>
         </div>
       </div>
@@ -1241,7 +1241,7 @@
       </div>
 
       <div class="insight-banner" style="background: linear-gradient(135deg, #78350F 0%, #B45309 100%);">
-        <h3 style="color:#FDE68A;">Evidenze chiave per il Tema 10 · Esposizione al Rumore (D.Lgs. 81/08 Tit. VIII Capo II · UNI EN 458 / EN 352 · Otoprotettori BLOK)</h3>
+        <h3 style="color:#FDE68A;">Evidenze chiave per il Tema 10 · Esposizione al Rumore (D.Lgs. 81/08 Tit. VIII Capo II · UNI EN 458 / EN 352 · Otoprotettori su misura)</h3>
         <ul class="insight-list" id="mpAutoInsights"></ul>
       </div>
 
@@ -1356,7 +1356,7 @@
             <label for="obsTopic">Ambito osservazione</label>
             <select id="obsTopic" name="topic">
               <option value="Osservazione / Segnalazione dati INAIL">Osservazione / Segnalazione dati INAIL</option>
-              <option value="Progetti Messa in Sicurezza (PU.MA. Project)">Progetti Messa in Sicurezza (PU.MA. Project)</option>
+              <option value="Progetti di Messa in Sicurezza Industriale">Progetti di Messa in Sicurezza Industriale</option>
               <option value="Tema 10 – Rumore e Malattie Professionali">Tema 10 – Rumore e Malattie Professionali</option>
               <option value="Richiesta analisi dedicata (Regione / ATECO)">Richiesta analisi dedicata (Regione / ATECO)</option>
               <option value="Proposta miglioramento dashboard">Proposta miglioramento dashboard</option>
@@ -1478,18 +1478,18 @@
       fognature:   { codes: ["E 36","E 37","E 38","E 39"], mods: [0], label: "Tema 13 · Reti Fognarie, Acque & Rifiuti" },
     };
 
-    const PUMA_THEMES = [
+    const SAFETY_THEMES = [
       { id: 1,  name: "1. Fuori sagoma di impianto", codes: ["C 24","C 25","C 28","C 33","C 22"], norm: "D.Lgs. 81/08 · Inabilità totale e assenze" },
-      { id: 2,  name: "2. Etichettatura di impianto (BRADY)", codes: ["C 19","C 20","C 21","D 35","C 33"], norm: "All. XXVI D.Lgs. 81 · UNI 5634 · CLP-GHS" },
+      { id: 2,  name: "2. Etichettatura di impianto (CLP-GHS)", codes: ["C 19","C 20","C 21","D 35","C 33"], norm: "All. XXVI D.Lgs. 81 · UNI 5634 · CLP-GHS" },
       { id: 3,  name: "3. Censimento scale a pioli (>5 m)", codes: ["F 41","F 42","F 43","C 33","D 35"], norm: "Art. 113 D.Lgs. 81 · D.L. 159/2025 (scad. 01/02/26)" },
       { id: 4,  name: "4. Piani di camminamento e scale (R13)", codes: ["C 10","C 11","C 24","C 25","C 28","H 52"], norm: "Art. 63 All. IV · DIN 51130 R13 · ISO 14122" },
       { id: 5,  name: "5. Caduta dall'alto coperture & fotovoltaico", codes: ["F 41","F 42","F 43"], norm: "Art. 111–115 · UNI EN 795 · UNI 11560" },
       { id: 6,  name: "6. Parapetti anticaduta & pedane", codes: ["F 43","C 33","C 19","D 35","H 52"], norm: "All. IV p. 1.4.6–1.4.7 · Protezione collettiva" },
-      { id: 7,  name: "7. Dispersione termica (SY-THERM)", codes: ["D 35","C 19","C 20","C 21","C 24"], norm: "D.Lgs. 81/08 · Prevenzione ustioni & ROI energetico" },
+      { id: 7,  name: "7. Dispersione termica (isolamenti rimovibili)", codes: ["D 35","C 19","C 20","C 21","C 24"], norm: "D.Lgs. 81/08 · Prevenzione ustioni & ROI energetico" },
       { id: 8,  name: "8. Lock out – Tag out (LOTO)", codes: ["C 33","C 25","C 28","D 35"], norm: "Reg. Macchine 2023/1230 (20/01/27) · ISO 14118" },
       { id: 9,  name: "9. Cartellonistica di sicurezza (ISO 7010)", codes: ["F 41","F 43","C 25","C 10","C 24","E 39","H 52"], norm: "UNI EN ISO 7010 · Circ. Min. Lav. 30/2013" },
-      { id: 10, name: "10. Esposizione al rumore (BLOK)", codes: ["C 10","C 19","C 20","C 21","C 24","C 25","D 35"], norm: "Titolo VIII Capo II · EN 458 / EN 352 (+ Mal. Prof.)" },
-      { id: 11, name: "11. Fuoriuscite fluidi / Copriflange", codes: ["C 19","C 20","C 21","D 35","E 39"], norm: "Titolo IX · All. IV & All. L ATEX · SYSPRAYSTOP" },
+      { id: 10, name: "10. Esposizione al rumore (otoprotettori su misura)", codes: ["C 10","C 19","C 20","C 21","C 24","C 25","D 35"], norm: "Titolo VIII Capo II · EN 458 / EN 352 (+ Mal. Prof.)" },
+      { id: 11, name: "11. Fuoriuscite fluidi / Copriflange", codes: ["C 19","C 20","C 21","D 35","E 39"], norm: "Titolo IX · All. IV & All. L ATEX · Copriflange" },
       { id: 12, name: "12. Sversamento serbatoi & sostanze", codes: ["C 19","C 20","E 38","E 39","H 52"], norm: "Seveso III (D.Lgs. 105/15) · D.Lgs. 152/06 · REACH" },
       { id: 13, name: "13. Occlusione reti fognarie (caditoie)", codes: ["E 36","E 37","E 38","E 39"], norm: "Gestione reti meteoriche · Riduzione accessi pozzetti" },
     ];
@@ -1825,7 +1825,7 @@
       const byAteco = Array.from({length: 27}, emptyBucket);
       const byAge = Array.from({length: 6}, emptyBucket);
       const byReg = Array.from({length: 21}, emptyBucket);
-      // Also compute ALL 27 ATECO ignoring only the ATECO filter, so PU.MA. 13-theme table always shows live numbers!
+      // Also compute ALL 27 ATECO ignoring only the ATECO filter, so the 13-theme table always shows live numbers!
       const allAtecoForThemes = Array.from({length: 27}, emptyBucket);
 
       for (let i = 0; i < N_ROWS; i++) {
@@ -1898,7 +1898,7 @@
       const activeTab = document.querySelector(".tab-btn.active").dataset.tab;
       if (activeTab === "overview") renderOverview(agg);
       else if (activeTab === "correlations") renderCorrelations(agg);
-      else if (activeTab === "puma") renderPumaTab(agg);
+      else if (activeTab === "themes") renderThemesTab(agg);
       else if (activeTab === "pulse") renderPulseTab(agg);
       else if (activeTab === "mp") renderMpTab();
     }
@@ -2337,9 +2337,9 @@
       });
     }
 
-    // TAB 3: PU.MA. PROJECT 13 THEMES & GG TARIFFARI
-    function renderPumaTab(agg) {
-      const rows = PUMA_THEMES.map(th => {
+    // TAB 3: 13 SAFETY ENGINEERING THEMES & GG TARIFFARI
+    function renderThemesTab(agg) {
+      const rows = SAFETY_THEMES.map(th => {
         const sum = emptyBucket();
         th.codes.forEach(c => {
           const b = agg.allAtecoForThemes[ATECO_IDX[c]];
@@ -2364,7 +2364,7 @@
           </tr>
         `;
       }).join("");
-      document.getElementById("pumaTbody").innerHTML = rows;
+      document.getElementById("themesTbody").innerHTML = rows;
       document.querySelectorAll(".theme-btn").forEach(btn => {
         btn.onclick = () => {
           const cs = btn.dataset.tcodes.split(",");
@@ -2609,7 +2609,7 @@
         `<li><strong>Impennata ${labelsY[0]}→${labelsY[labelsY.length-1]}:</strong> le denunce di <strong>${focusShort}</strong> sono cresciute del <strong>${pctDelta >= 0 ? "+" : ""}${fmtDec(pctDelta,1)}%</strong> (${fmtInt(denY[0])} → ${fmtInt(denY[denY.length-1])}), con <strong>${fmtInt(t.perm)} indennizzi permanenti</strong> (${fmtDec(t.perm_of_acc,1)}% dei casi riconosciuti).</li>`,
         top1 ? `<li><strong>Concentrazione settoriale:</strong> <strong>${top1.label}</strong> (${fmtInt(top1.acc)} accertati)${top2 ? ` e <strong>${top2.label}</strong> (${fmtInt(top2.acc)})` : ""} concentrano il <strong>${fmtDec(top2Share,1)}%</strong> dei casi riconosciuti con settore noto.</li>` : "",
         `<li><strong>Danno biologico irreversibile:</strong> <strong>${fmtInt(t.rd)} lavoratori</strong> hanno riportato una menomazione grave da rendita diretta (≥16%); il grado medio sui casi valutati è pari al <strong>${fmtDec(t.gmed,1)}%</strong>.</li>`,
-        `<li><strong>Connessione Tema 10 (BLOK &amp; Fit Testing):</strong> i dati confermano che cuffie e tappi monouso non garantiscono protezione costante sul turno; gli otoprotettori su misura con attenuazione controllata e <em>fit testing</em> (EN 458 / EN 352) riducono sia l'ipoacusia sia l'iperprotezione.</li>`
+        `<li><strong>Connessione Tema 10 (Otoprotettori su misura &amp; Fit Testing):</strong> i dati confermano che cuffie e tappi monouso non garantiscono protezione costante sul turno; gli otoprotettori su misura con attenuazione controllata e <em>fit testing</em> (EN 458 / EN 352) riducono sia l'ipoacusia sia l'iperprotezione.</li>`
       ].filter(Boolean);
       document.getElementById("mpAutoInsights").innerHTML = mpIns.join("");
 
@@ -2912,11 +2912,11 @@
       };
     }
 
-    // BOOT (supports optional URL hash #overview, #correlations, #puma, #pulse, #mp)
+    // BOOT (supports optional URL hash #overview, #correlations, #themes, #pulse, #mp)
     initControls();
     initObsForm();
     const initHash = (window.location.hash || "").replace("#", "");
-    if (["overview","correlations","puma","pulse","mp"].includes(initHash)) {
+    if (["overview","correlations","themes","pulse","mp"].includes(initHash)) {
       document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === initHash));
       document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === "tab-" + initHash));
     }
