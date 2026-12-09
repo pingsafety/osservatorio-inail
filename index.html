@@ -792,6 +792,158 @@
     }
     footer a { color: var(--inail-blue); text-decoration: none; font-weight: 600; }
     footer a:hover { text-decoration: underline; }
+
+    /* Mobile Filter Toggle Button (hidden on desktop) */
+    .mobile-filter-toggle {
+      display: none;
+      width: 100%;
+      justify-content: space-between;
+      align-items: center;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 10px 14px;
+      border-radius: 9px;
+      border: 1px solid var(--slate-300);
+      background: var(--slate-50);
+      color: var(--inail-navy);
+      cursor: pointer;
+      margin-bottom: 10px;
+    }
+    .table-wrap {
+      -webkit-overflow-scrolling: touch;
+    }
+    .heatmap-wrap {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .mobile-scroll-hint {
+      display: none;
+      font-size: 11px;
+      color: var(--slate-500);
+      margin-bottom: 6px;
+    }
+    html, body {
+      width: 100%;
+      max-width: 100vw;
+      overflow-x: hidden;
+    }
+    header, main.container, footer, section,
+    .header-inner, .brand-group, .title-block, .title-row,
+    .filter-card, .card, .kpi-card, .feedback-card, .insight-banner, .disclaimer-strip,
+    .grid-2 > *, .grid-3-2 > *, .kpi-grid > *, .filters-grid > *, .feedback-grid > *,
+    .chart-box, .table-wrap, .heatmap-wrap, .tabs-bar, .preset-row {
+      min-width: 0;
+      max-width: 100%;
+    }
+    .chart-box canvas {
+      max-width: 100% !important;
+    }
+    .mobile-filter-toggle { text-align: left; gap: 10px; }
+    .mobile-filter-toggle span:last-child { white-space: nowrap; flex-shrink: 0; }
+
+    /* TABLET (<= 960px) */
+    @media (max-width: 960px) {
+      .header-inner { padding: 12px 16px; gap: 12px; }
+      .brand-divider { display: none; }
+      .brand-group { flex-direction: column; align-items: flex-start; gap: 8px; width: 100%; }
+      .title-block h1 { font-size: 16.5px; }
+      .header-actions { width: 100%; justify-content: flex-start; }
+      .container { padding: 16px 16px 36px; }
+      .filters-grid { grid-template-columns: repeat(2, 1fr); }
+      .kpi-grid { grid-template-columns: repeat(3, 1fr); gap: 10px; }
+      .kpi-value { font-size: 21px; }
+      .chart-box { height: 280px; }
+      .chart-box.tall { height: 330px; }
+    }
+
+    /* MOBILE (<= 640px) */
+    @media (max-width: 640px) {
+      header { position: static; }
+      .header-inner { padding: 12px 12px; gap: 10px; }
+      .logo-link { padding: 2px 4px; }
+      .logo-link img { height: 32px; }
+      .title-block h1 { font-size: 15px; line-height: 1.25; }
+      .title-block p { font-size: 11.5px; }
+      .badge-indep { font-size: 10px; padding: 3px 8px; white-space: normal; }
+      .header-actions { gap: 6px; }
+      .header-actions .btn { flex: 1 1 auto; justify-content: center; font-size: 11.5px; padding: 8px 10px; }
+      .badge-live { width: 100%; justify-content: center; font-size: 11px; }
+
+      .container { padding: 12px 12px 32px; }
+      .disclaimer-strip { padding: 10px 12px; font-size: 11.5px; margin-bottom: 12px; }
+
+      .filter-card { padding: 12px 12px; margin-bottom: 14px; }
+      .mobile-filter-toggle { display: flex; }
+      .filters-collapsible { display: none; }
+      .filters-collapsible.open { display: block; }
+
+      .preset-row {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        padding-bottom: 10px;
+        margin-bottom: 10px;
+        scrollbar-width: thin;
+      }
+      .preset-label { white-space: nowrap; }
+      .preset-btn { white-space: nowrap; flex: 0 0 auto; }
+
+      .filters-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+      .ateco-popover { width: 100%; max-width: 100%; left: 0; right: 0; }
+      .active-strip { font-size: 11px; flex-direction: column; align-items: flex-start; gap: 4px; }
+
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 14px; }
+      .kpi-card { padding: 11px 12px; }
+      .kpi-title { font-size: 10px; margin-bottom: 4px; }
+      .kpi-value { font-size: 18px; }
+      .kpi-sub { font-size: 10.5px; margin-top: 4px; gap: 4px; }
+      .tag { font-size: 9.5px; padding: 2px 6px; }
+
+      .tabs-bar {
+        gap: 2px;
+        margin-bottom: 14px;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+      }
+      .tabs-bar::-webkit-scrollbar { display: none; }
+      .tab-btn { font-size: 12px; padding: 9px 11px; }
+
+      .insight-banner { padding: 12px 14px; margin-bottom: 14px; }
+      .insight-list { grid-template-columns: 1fr; gap: 8px; }
+      .insight-list li { font-size: 12px; padding: 8px 10px; }
+
+      .grid-2, .grid-3-2 { gap: 12px; margin-bottom: 14px; }
+      .card { padding: 14px 12px; }
+      .card-header { margin-bottom: 10px; gap: 8px; }
+      .card-title { font-size: 13.5px; }
+      .card-sub { font-size: 11px; }
+      .chart-box { height: 250px; }
+      .chart-box.tall { height: 300px; }
+
+      .corr-controls { flex-direction: column; align-items: stretch; gap: 8px; padding: 10px; }
+      .corr-controls label { flex-direction: column; align-items: flex-start; width: 100%; }
+      .corr-controls select { width: 100%; font-size: 14px; padding: 7px 8px; }
+      .corr-stats-box { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+      .corr-stat .val { font-size: 15.5px; }
+
+      .mobile-scroll-hint { display: block; }
+      table.data-table { font-size: 11.5px; }
+      table.data-table th, table.data-table td { padding: 7px 8px; }
+      .heatmap-table th, .heatmap-table td { padding: 7px 4px; font-size: 11px; }
+
+      .feedback-card { padding: 14px 12px; margin-top: 16px; }
+      .fb-field input, .fb-field select, .fb-field textarea, select.f-select { font-size: 16px; }
+      .fb-actions { flex-direction: column; align-items: stretch; }
+      .fb-actions > div { width: 100%; }
+      .fb-actions .btn { flex: 1 1 100%; justify-content: center; padding: 10px 12px; }
+
+      footer { padding: 14px 12px 28px; font-size: 11px; }
+    }
+
+    @media (max-width: 360px) {
+      .kpi-grid { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body>
@@ -841,6 +993,11 @@
         <button class="preset-btn" data-preset="fognature">Tema 13 · Reti Fognarie &amp; Acque</button>
       </div>
 
+      <button type="button" class="mobile-filter-toggle" id="btnMobileFilters" aria-expanded="false">
+        <span>Filtri avanzati (Periodo, ATECO, Età, Tipologia, Territorio)</span>
+        <span id="mobileFilterIcon">Mostra ▾</span>
+      </button>
+      <div class="filters-collapsible" id="filtersCollapsible">
       <div class="filters-grid">
         <!-- 1. Periodo -->
         <div class="filter-group">
@@ -931,6 +1088,7 @@
         </div>
       </div>
 
+      </div>
       <div class="active-strip">
         <div id="activeSummary">Perimetro attivo: —</div>
         <div>Suggerimento: clicca sul <strong>logo INAIL</strong> in alto per aprire l'archivio Open Data ufficiale</div>
@@ -1110,7 +1268,7 @@
               <div class="card-sub">Clicca su qualsiasi cella per visualizzare subito la coppia di variabili nel grafico Scatter sopra</div>
             </div>
           </div>
-          <div id="heatmapContainer"></div>
+          <div class="mobile-scroll-hint">Scorri orizzontalmente per vedere tutta la matrice →</div><div class="heatmap-wrap" id="heatmapContainer"></div>
         </div>
 
         <div class="card">
@@ -1134,7 +1292,7 @@
             <div class="card-sub">I numeri si aggiornano in tempo reale in base a Periodo, Età, Modalità, Nazionalità e Territorio selezionati nei filtri superiori</div>
           </div>
         </div>
-        <div class="table-wrap">
+        <div class="mobile-scroll-hint">Scorri la tabella orizzontalmente →</div><div class="table-wrap">
           <table class="data-table" id="themesTable">
             <thead>
               <tr>
@@ -1186,7 +1344,7 @@
             <div class="card-sub">Clicca sulle intestazioni di colonna per ordinare · Usa "Esporta CSV filtrato" in alto per scaricare i dati</div>
           </div>
         </div>
-        <div class="table-wrap">
+        <div class="mobile-scroll-hint">Scorri la tabella orizzontalmente →</div><div class="table-wrap">
           <table class="data-table" id="atecoTable">
             <thead>
               <tr>
@@ -1344,7 +1502,7 @@
               <div class="card-sub">Casi accertati, indennizzi in capitale/rendita e grado medio di menomazione biologica (%)</div>
             </div>
           </div>
-          <div class="table-wrap">
+          <div class="mobile-scroll-hint">Scorri la tabella orizzontalmente →</div><div class="table-wrap">
             <table class="data-table">
               <thead>
                 <tr>
@@ -2961,6 +3119,15 @@
     // BOOT (supports optional URL hash #overview, #correlations, #themes, #pulse, #mp)
     initControls();
     initObsForm();
+    const btnMF = document.getElementById("btnMobileFilters");
+    const boxMF = document.getElementById("filtersCollapsible");
+    if (btnMF && boxMF) {
+      btnMF.onclick = () => {
+        const isOpen = boxMF.classList.toggle("open");
+        btnMF.setAttribute("aria-expanded", String(isOpen));
+        document.getElementById("mobileFilterIcon").textContent = isOpen ? "Nascondi ▴" : "Mostra ▾";
+      };
+    }
     const initHash = (window.location.hash || "").replace("#", "");
     if (["overview","correlations","themes","pulse","mp"].includes(initHash)) {
       document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === initHash));
