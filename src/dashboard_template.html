@@ -2295,8 +2295,8 @@
         data: {
           labels: activeAgeIdxs.map(i => RAW_DATA.ages[i]),
           datasets: [
-            { label: METRIC_LABELS[mKey], data: activeAgeIdxs.map(i => agg.byAge[i][mKey]), backgroundColor: "rgba(11,94,215,0.75)", borderRadius: 6, yAxisID: "y" },
-            { label: "Tasso Menomazione Permanente (%)", data: activeAgeIdxs.map(i => +agg.byAge[i].perm_pct.toFixed(1)), type: "line", borderColor: "#DC2626", backgroundColor: "#DC2626", borderWidth: 3, pointRadius: 5, tension: 0.2, yAxisID: "y1" }
+            { label: "Tasso Menomazione Permanente (%)", data: activeAgeIdxs.map(i => +agg.byAge[i].perm_pct.toFixed(1)), type: "line", borderColor: "#DC2626", backgroundColor: "#DC2626", pointBackgroundColor: "#DC2626", pointBorderColor: "#FFFFFF", pointBorderWidth: 2, borderWidth: 3.5, pointRadius: 5.5, tension: 0.2, yAxisID: "y1", order: 1 },
+            { label: METRIC_LABELS[mKey], data: activeAgeIdxs.map(i => agg.byAge[i][mKey]), backgroundColor: "rgba(11,94,215,0.58)", borderRadius: 6, yAxisID: "y", order: 2 }
           ]
         },
         options: {
