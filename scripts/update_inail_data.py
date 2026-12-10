@@ -764,13 +764,37 @@ def main():
         },
     }
 
-    # Compile index.html from template
-    tpl = open(TEMPLATE_PATH, encoding="utf-8").read()
-    inf_json = json.dumps(raw_data, separators=(",", ":"), ensure_ascii=False)
-    mp_json  = json.dumps(mp_data,  separators=(",", ":"), ensure_ascii=False)
-    final_html = tpl.replace("__INAIL_CUBE_JSON__", inf_json).replace("__INAIL_MP_CUBE_JSON__", mp_json)
+    # Write external flat-array data bundle (iOS Safari / WebKit safe: zero giant inline JS AST!)
+    inf_flat = []
+    for row in packed_inf:
+        inf_flat.extend(row)
+    gg_flat = []
+    for row in gg_rows:
+        gg_flat.extend(row)
+    mp_flat = []
+    for row in packed_mp:
+        mp_flat.extend(row)
 
+    raw_data_out = dict(raw_data)
+    del raw_data_out["cube"]
+    del raw_data_out["gg"]
+    raw_data_out["cube_flat"] = inf_flat
+    raw_data_out["gg_flat"] = gg_flat
+
+    mp_data_out = dict(mp_data)
+    del mp_data_out["cube"]
+    mp_data_out["cube_flat"] = mp_flat
+
+    ver_tag = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%d%H%M")
     os.makedirs(META_DIR, exist_ok=True)
+    bundle_path = os.path.join(META_DIR, "inail_data.json")
+    bundle = {"version": sync_utc, "raw": raw_data_out, "mp": mp_data_out}
+    with open(bundle_path, "w", encoding="utf-8") as f:
+        json.dump(bundle, f, separators=(",", ":"), ensure_ascii=False)
+
+    # Compile lightweight index.html from template with cache-busting data version
+    tpl = open(TEMPLATE_PATH, encoding="utf-8").read()
+    final_html = tpl.replace("__DATA_VERSION__", ver_tag)
     with open(OUTPUT_HTML, "w", encoding="utf-8") as f:
         f.write(final_html)
 

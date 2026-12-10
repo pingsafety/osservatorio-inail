@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js" onerror="var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js';document.head.appendChild(s);"></script>
   <style>
     :root {
       --inail-navy: #002D5C;
@@ -974,6 +974,9 @@
   </header>
 
   <main class="container">
+    <div id="dataLoadBanner" style="background:#EFF6FF;border:1px solid #BFDBFE;border-left:4px solid #0B5ED7;border-radius:10px;padding:12px 16px;margin-bottom:14px;font-size:12.5px;color:#1E3A8A;display:flex;align-items:center;gap:10px;">
+      <span>⏳</span><span id="dataLoadText">Caricamento microdati Open Data INAIL (2014–2025)...</span>
+    </div>
     <div class="disclaimer-strip" role="note">
       <div>
         <strong>Nota di indipendenza:</strong> questa dashboard è un'elaborazione indipendente realizzata da un <strong>Consulente di Sicurezza Industriale</strong> su dati aperti pubblici (Open Data INAIL, licenza IODL v2.0). <strong>Non è un sito né uno strumento ufficiale prodotto da INAIL</strong>: il logo INAIL in intestazione ha il solo scopo di attribuire e collegare la fonte ufficiale dei dati.
@@ -1598,91 +1601,110 @@
   </footer>
 
   <script>
-    // EMBEDDED REAL INAIL OLAP CUBE (46,756 exact aggregated cells from 3,024,370 records)
-    const RAW_DATA = __INAIL_CUBE_JSON__;
-    const MP_DATA = __INAIL_MP_CUBE_JSON__;
+    const DATA_URL = "./data/inail_data.json?v=__DATA_VERSION__";
 
-    // Pre-decode MP packed cube (11,229 exact cells from 321,703 Malattie Professionali records)
-    const MP_N = MP_DATA.cube.length;
-    const MP_Y = new Uint8Array(MP_N);
-    const MP_R = new Uint8Array(MP_N);
-    const MP_S = new Uint8Array(MP_N);
-    const MP_P = new Uint8Array(MP_N);
-    const MP_NAT = new Uint8Array(MP_N);
-    const MP_G = new Uint8Array(MP_N);
-    const MP_DEN = new Int32Array(MP_N);
-    const MP_ACC = new Int32Array(MP_N);
-    const MP_CA  = new Int32Array(MP_N);
-    const MP_RD  = new Int32Array(MP_N);
-    const MP_GRS = new Int32Array(MP_N);
-    const MP_GRC = new Int32Array(MP_N);
+    // Global dataset containers populated asynchronously from data/inail_data.json (iOS Safari / WebKit safe: zero massive inline AST!)
+    let RAW_DATA = null;
+    let MP_DATA = null;
+    let N_YEARS = 0, N_ROWS = 0, MP_N = 0;
+    let C_Y, C_R, C_A, C_M, C_E, C_N, C_DEN, C_ACC, C_MA, C_PRM, C_RD, C_GG, C_GGC;
+    let MP_Y, MP_R, MP_S, MP_P, MP_NAT, MP_G, MP_DEN, MP_ACC, MP_CA, MP_RD, MP_GRS, MP_GRC;
+    let GG_FLAT = null, GG_N = 0;
+    let ATECO_IDX = {}, CORE_IND_CODES = [], PRESETS = {};
 
-    for (let i = 0; i < MP_N; i++) {
-      const row = MP_DATA.cube[i];
-      let k = row[0];
-      MP_G[i] = k % 2; k = (k - MP_G[i]) / 2;
-      MP_NAT[i] = k % 2; k = (k - MP_NAT[i]) / 2;
-      MP_P[i] = k % 7; k = (k - MP_P[i]) / 7;
-      MP_S[i] = k % 14; k = (k - MP_S[i]) / 14;
-      MP_R[i] = k % 21; k = (k - MP_R[i]) / 21;
-      MP_Y[i] = k;
-      MP_DEN[i] = row[1];
-      MP_ACC[i] = row[2];
-      MP_CA[i]  = row[3];
-      MP_RD[i]  = row[4];
-      MP_GRS[i] = row[5];
-      MP_GRC[i] = row[6];
+    function unpackDataBundle(bundle) {
+      RAW_DATA = bundle.raw;
+      MP_DATA  = bundle.mp;
+      N_YEARS = RAW_DATA.years.length;
+
+      // Unpack flat Infortuni cube (stride = 8: key, den, acc, ma, perm, rd, gg, ggc)
+      const infFlat = RAW_DATA.cube_flat;
+      N_ROWS = Math.floor(infFlat.length / 8);
+      C_Y = new Uint8Array(N_ROWS);
+      C_R = new Uint8Array(N_ROWS);
+      C_A = new Uint8Array(N_ROWS);
+      C_M = new Uint8Array(N_ROWS);
+      C_E = new Uint8Array(N_ROWS);
+      C_N = new Uint8Array(N_ROWS);
+      C_DEN = new Int32Array(N_ROWS);
+      C_ACC = new Int32Array(N_ROWS);
+      C_MA  = new Int32Array(N_ROWS);
+      C_PRM = new Int32Array(N_ROWS);
+      C_RD  = new Int32Array(N_ROWS);
+      C_GG  = new Int32Array(N_ROWS);
+      C_GGC = new Int32Array(N_ROWS);
+      for (let i = 0, j = 0; i < N_ROWS; i++, j += 8) {
+        let k = infFlat[j];
+        C_N[i] = k % 2; k = (k - C_N[i]) / 2;
+        C_E[i] = k % 6; k = (k - C_E[i]) / 6;
+        C_M[i] = k % 3; k = (k - C_M[i]) / 3;
+        C_A[i] = k % 27; k = (k - C_A[i]) / 27;
+        C_R[i] = k % 21; k = (k - C_R[i]) / 21;
+        C_Y[i] = k;
+        C_DEN[i] = infFlat[j + 1];
+        C_ACC[i] = infFlat[j + 2];
+        C_MA[i]  = infFlat[j + 3];
+        C_PRM[i] = infFlat[j + 4];
+        C_RD[i]  = infFlat[j + 5];
+        C_GG[i]  = infFlat[j + 6];
+        C_GGC[i] = infFlat[j + 7];
+      }
+      // Free raw flat array to minimize RAM footprint on iPhone Safari
+      delete RAW_DATA.cube_flat;
+
+      GG_FLAT = RAW_DATA.gg_flat || [];
+      GG_N = Math.floor(GG_FLAT.length / 11);
+
+      // Unpack flat Malattie Professionali cube (stride = 7: key, den, acc, ca, rd, grs, grc)
+      const mpFlat = MP_DATA.cube_flat;
+      MP_N = Math.floor(mpFlat.length / 7);
+      MP_Y = new Uint8Array(MP_N);
+      MP_R = new Uint8Array(MP_N);
+      MP_S = new Uint8Array(MP_N);
+      MP_P = new Uint8Array(MP_N);
+      MP_NAT = new Uint8Array(MP_N);
+      MP_G = new Uint8Array(MP_N);
+      MP_DEN = new Int32Array(MP_N);
+      MP_ACC = new Int32Array(MP_N);
+      MP_CA  = new Int32Array(MP_N);
+      MP_RD  = new Int32Array(MP_N);
+      MP_GRS = new Int32Array(MP_N);
+      MP_GRC = new Int32Array(MP_N);
+      for (let i = 0, j = 0; i < MP_N; i++, j += 7) {
+        let k = mpFlat[j];
+        MP_G[i] = k % 2; k = (k - MP_G[i]) / 2;
+        MP_NAT[i] = k % 2; k = (k - MP_NAT[i]) / 2;
+        MP_P[i] = k % 7; k = (k - MP_P[i]) / 7;
+        MP_S[i] = k % 14; k = (k - MP_S[i]) / 14;
+        MP_R[i] = k % 21; k = (k - MP_R[i]) / 21;
+        MP_Y[i] = k;
+        MP_DEN[i] = mpFlat[j + 1];
+        MP_ACC[i] = mpFlat[j + 2];
+        MP_CA[i]  = mpFlat[j + 3];
+        MP_RD[i]  = mpFlat[j + 4];
+        MP_GRS[i] = mpFlat[j + 5];
+        MP_GRC[i] = mpFlat[j + 6];
+      }
+      delete MP_DATA.cube_flat;
+
+      ATECO_IDX = {};
+      RAW_DATA.ateco.forEach((o, i) => { ATECO_IDX[o.code] = i; });
+      CORE_IND_CODES = RAW_DATA.ateco.filter(o => ["B","C","D","E","F"].includes(o.div)).map(o => o.code);
+
+      PRESETS = {
+        ind_core:    { codes: CORE_IND_CODES, mods: [0], label: "Industria Core (B–F)" },
+        all_italy:   { codes: RAW_DATA.ateco.map(o => o.code), mods: [0,1,2], label: "Tutta Italia (Tutte le gestioni)" },
+        cadute:      { codes: ["F 41","F 42","F 43","C 33","D 35"], mods: [0], label: "Temi 3–6 · Cadute dall'alto & Scale" },
+        loto:        { codes: ["C 33","C 25","C 28","C 24","D 35"], mods: [0], label: "Tema 8 · LOTO & Manutenzione" },
+        processo:    { codes: ["C 19","C 20","C 21","C 22","C 24","D 35","E 38","E 39"], mods: [0], label: "Temi 2,7,11,12 · Processo, Alte T & Chimico" },
+        antiscivolo: { codes: ["C 10","C 11","C 24","C 25","C 28","H 52"], mods: [0], label: "Tema 4 · Piani Antiscivolo R13" },
+        iso7010:     { codes: ["F 41","F 43","C 25","C 10","C 24","C 33","E 39","H 52"], mods: [0], label: "Tema 9 · Alto Rischio Multilingue ISO 7010" },
+        fognature:   { codes: ["E 36","E 37","E 38","E 39"], mods: [0], label: "Tema 13 · Reti Fognarie, Acque & Rifiuti" },
+      };
+
+      state.years = new Set(RAW_DATA.years.map((_, i) => i));
+      state.ateco = new Set(CORE_IND_CODES.map(c => ATECO_IDX[c]));
     }
-
-    // Pre-decode packed keys into typed parallel arrays for blazing-fast (<3ms) client-side OLAP queries
-    const N_YEARS = RAW_DATA.years.length;
-    const N_ROWS = RAW_DATA.cube.length;
-    const C_Y = new Uint8Array(N_ROWS);
-    const C_R = new Uint8Array(N_ROWS);
-    const C_A = new Uint8Array(N_ROWS);
-    const C_M = new Uint8Array(N_ROWS);
-    const C_E = new Uint8Array(N_ROWS);
-    const C_N = new Uint8Array(N_ROWS);
-    const C_DEN = new Int32Array(N_ROWS);
-    const C_ACC = new Int32Array(N_ROWS);
-    const C_MA  = new Int32Array(N_ROWS);
-    const C_PRM = new Int32Array(N_ROWS);
-    const C_RD  = new Int32Array(N_ROWS);
-    const C_GG  = new Int32Array(N_ROWS);
-    const C_GGC = new Int32Array(N_ROWS);
-
-    for (let i = 0; i < N_ROWS; i++) {
-      const row = RAW_DATA.cube[i];
-      let k = row[0];
-      C_N[i] = k % 2; k = (k - C_N[i]) / 2;
-      C_E[i] = k % 6; k = (k - C_E[i]) / 6;
-      C_M[i] = k % 3; k = (k - C_M[i]) / 3;
-      C_A[i] = k % 27; k = (k - C_A[i]) / 27;
-      C_R[i] = k % 21; k = (k - C_R[i]) / 21;
-      C_Y[i] = k;
-      C_DEN[i] = row[1];
-      C_ACC[i] = row[2];
-      C_MA[i]  = row[3];
-      C_PRM[i] = row[4];
-      C_RD[i]  = row[5];
-      C_GG[i]  = row[6];
-      C_GGC[i] = row[7];
-    }
-
-    const ATECO_IDX = {};
-    RAW_DATA.ateco.forEach((o, i) => { ATECO_IDX[o.code] = i; });
-    const CORE_IND_CODES = RAW_DATA.ateco.filter(o => ["B","C","D","E","F"].includes(o.div)).map(o => o.code);
-
-    const PRESETS = {
-      ind_core:    { codes: CORE_IND_CODES, mods: [0], label: "Industria Core (B–F)" },
-      all_italy:   { codes: RAW_DATA.ateco.map(o => o.code), mods: [0,1,2], label: "Tutta Italia (Tutte le gestioni)" },
-      cadute:      { codes: ["F 41","F 42","F 43","C 33","D 35"], mods: [0], label: "Temi 3–6 · Cadute dall'alto & Scale" },
-      loto:        { codes: ["C 33","C 25","C 28","C 24","D 35"], mods: [0], label: "Tema 8 · LOTO & Manutenzione" },
-      processo:    { codes: ["C 19","C 20","C 21","C 22","C 24","D 35","E 38","E 39"], mods: [0], label: "Temi 2,7,11,12 · Processo, Alte T & Chimico" },
-      antiscivolo: { codes: ["C 10","C 11","C 24","C 25","C 28","H 52"], mods: [0], label: "Tema 4 · Piani Antiscivolo R13" },
-      iso7010:     { codes: ["F 41","F 43","C 25","C 10","C 24","C 33","E 39","H 52"], mods: [0], label: "Tema 9 · Alto Rischio Multilingue ISO 7010" },
-      fognature:   { codes: ["E 36","E 37","E 38","E 39"], mods: [0], label: "Tema 13 · Reti Fognarie, Acque & Rifiuti" },
-    };
 
     const SAFETY_THEMES = [
       { id: 1,  name: "1. Fuori sagoma di impianto", codes: ["C 24","C 25","C 28","C 33","C 22"], norm: "D.Lgs. 81/08 · Inabilità totale e assenze" },
@@ -1702,8 +1724,8 @@
 
     // STATE
     const state = {
-      years: new Set(RAW_DATA.years.map((_, i) => i)),
-      ateco: new Set(CORE_IND_CODES.map(c => ATECO_IDX[c])),
+      years: new Set(),
+      ateco: new Set(),
       ages:  new Set([0,1,2,3,4,5]),
       mods:  new Set([0]),
       metric: "acc",
@@ -1739,7 +1761,17 @@
       rd_pct:   { label: "Tasso rendite gravi ≥16% (%)", short: "Rendite ≥16% %", fmt: v => v.toFixed(2) + "%" },
     };
 
-    const fmtInt = n => Math.round(n).toLocaleString("it-IT", { useGrouping: "always" });
+    // 100% iOS Safari / WebKit safe number formatting (avoids ES2023 useGrouping:"always" RangeError on iOS < 16.4)
+    function fmtInt(n) {
+      const num = Math.round(Number(n) || 0);
+      const sign = num < 0 ? "-" : "";
+      return sign + String(Math.abs(num)).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+    }
+    function getSelectText(id) {
+      const el = document.getElementById(id);
+      if (!el || el.selectedIndex < 0 || !el.options[el.selectedIndex]) return "";
+      return el.options[el.selectedIndex].text || "";
+    }
 
     // Privacy-friendly GoatCounter event helper (no cookies, ignored on localhost/file://)
     function trackGC(path, title) {
@@ -1748,13 +1780,27 @@
         window.goatcounter.count({ path, title, event: true });
       }
     }
-    const fmtDec = (n, d=1) => Number(n).toLocaleString("it-IT", { minimumFractionDigits: d, maximumFractionDigits: d });
+    function fmtDec(n, d = 1) {
+      const num = Number(n) || 0;
+      const fixed = num.toFixed(d);
+      const parts = fixed.split(".");
+      const sign = parts[0].startsWith("-") ? "-" : "";
+      const intPart = parts[0].replace("-", "").replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+      return d > 0 ? (sign + intPart + "," + parts[1]) : (sign + intPart);
+    }
 
     // CHART INSTANCES
     const charts = {};
     function makeChart(id, config) {
-      if (charts[id]) charts[id].destroy();
-      charts[id] = new Chart(document.getElementById(id).getContext("2d"), config);
+      if (typeof Chart === "undefined") return;
+      try {
+        if (charts[id]) charts[id].destroy();
+        const canvas = document.getElementById(id);
+        if (!canvas) return;
+        charts[id] = new Chart(canvas.getContext("2d"), config);
+      } catch (e) {
+        console.warn("Chart render warning (" + id + "):", e);
+      }
     }
 
     // INIT CONTROLS
@@ -2074,14 +2120,16 @@
       byReg.forEach(enrich);
       allAtecoForThemes.forEach(enrich);
 
-      // GG tariffario (filtered by year, mod, nat)
+      // GG tariffario (filtered by year, mod, nat) from flat stride-11 array
       const byGG = Array.from({length: 11}, emptyBucket);
-      for (const row of RAW_DATA.gg) {
-        const [y, ggi, m, n, den, acc, ma, perm, rd, gg, ggc] = row;
+      for (let i = 0, j = 0; i < GG_N; i++, j += 11) {
+        const y = GG_FLAT[j], ggi = GG_FLAT[j+1], m = GG_FLAT[j+2], n = GG_FLAT[j+3];
         if (!yOk[y] || !mOk[m]) continue;
         if (natFilter !== -1 && n !== natFilter) continue;
         const b = byGG[ggi];
-        b.den += den; b.acc += acc; b.m_acc += ma; b.perm += perm; b.rd += rd; b.gg += gg; b.ggc += ggc;
+        const acc = GG_FLAT[j+5];
+        b.den += GG_FLAT[j+4]; b.acc += acc; b.m_acc += GG_FLAT[j+6];
+        b.perm += GG_FLAT[j+7]; b.rd += GG_FLAT[j+8]; b.gg += GG_FLAT[j+9]; b.ggc += GG_FLAT[j+10];
         if (n === 1) b.est_acc += acc;
       }
       byGG.forEach(enrich);
@@ -2128,8 +2176,8 @@
     function renderActiveSummary(agg) {
       const yrs = [...state.years].sort((a,b) => a - b).map(i => RAW_DATA.years[i]);
       const yrStr = yrs.length === RAW_DATA.years.length ? `${RAW_DATA.years[0]}–${RAW_DATA.years[RAW_DATA.years.length-1]}` : yrs.join(", ");
-      const geoLabel = document.getElementById("filterGeo").selectedOptions[0].textContent;
-      const natLabel = document.getElementById("filterNat").selectedOptions[0].textContent;
+      const geoLabel = getSelectText("filterGeo");
+      const natLabel = getSelectText("filterNat");
       document.getElementById("activeSummary").innerHTML =
         `Perimetro attivo: <strong>${document.getElementById("atecoSummary").textContent}</strong> · Anni <strong>${yrStr}</strong> · <strong>${geoLabel}</strong> · <strong>${natLabel}</strong> · Metrica: <strong>${METRIC_LABELS[state.metric]}</strong>`;
     }
@@ -3021,8 +3069,8 @@
       const activeTabEl = document.querySelector(".tab-btn.active");
       const tabName = activeTabEl ? activeTabEl.textContent.trim() : "Panoramica";
       const yrs = [...state.years].sort((a,b) => a - b).map(i => RAW_DATA.years[i]).join(", ");
-      const geo = document.getElementById("filterGeo").selectedOptions[0].textContent;
-      const nat = document.getElementById("filterNat").selectedOptions[0].textContent;
+      const geo = getSelectText("filterGeo");
+      const nat = getSelectText("filterNat");
       const atecoSum = document.getElementById("atecoSummary").textContent;
       const t = lastAgg ? lastAgg.tot : null;
       const kpiLine = t
@@ -3172,24 +3220,48 @@
         `i microdati Infortuni (${recInf} record) sono integrati nella 5ª scheda con i microdati Malattie Professionali (${recMp} record)`;
     }
 
-    initControls();
-    hydrateDynamicMeta();
-    initObsForm();
-    const btnMF = document.getElementById("btnMobileFilters");
-    const boxMF = document.getElementById("filtersCollapsible");
-    if (btnMF && boxMF) {
-      btnMF.onclick = () => {
-        const isOpen = boxMF.classList.toggle("open");
-        btnMF.setAttribute("aria-expanded", String(isOpen));
-        document.getElementById("mobileFilterIcon").textContent = isOpen ? "Nascondi ▴" : "Mostra ▾";
-      };
+    async function bootDashboard() {
+      const banner = document.getElementById("dataLoadBanner");
+      const bannerTxt = document.getElementById("dataLoadText");
+      try {
+        const resp = await fetch(DATA_URL, { cache: "default" });
+        if (!resp.ok) throw new Error("HTTP " + resp.status + " nel caricamento dati");
+        const bundle = await resp.json();
+        unpackDataBundle(bundle);
+        initControls();
+        hydrateDynamicMeta();
+        initObsForm();
+        const btnMF = document.getElementById("btnMobileFilters");
+        const boxMF = document.getElementById("filtersCollapsible");
+        if (btnMF && boxMF) {
+          btnMF.onclick = () => {
+            const isOpen = boxMF.classList.toggle("open");
+            btnMF.setAttribute("aria-expanded", String(isOpen));
+            document.getElementById("mobileFilterIcon").textContent = isOpen ? "Nascondi ▴" : "Mostra ▾";
+          };
+        }
+        const initHash = (window.location.hash || "").replace("#", "");
+        if (["overview","correlations","themes","pulse","mp"].includes(initHash)) {
+          document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === initHash));
+          document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === "tab-" + initHash));
+        }
+        renderAll();
+        if (banner) banner.style.display = "none";
+      } catch (err) {
+        console.error("Dashboard boot error:", err);
+        if (banner && bannerTxt) {
+          banner.style.background = "#FEF2F2";
+          banner.style.borderColor = "#FECACA";
+          banner.style.borderLeftColor = "#DC2626";
+          banner.style.color = "#991B1B";
+          const hint = window.location.protocol === "file:"
+            ? " (In locale da file:// i browser bloccano fetch(): apri la pagina su GitHub Pages oppure avvia un server HTTP locale, es. python -m http.server)."
+            : " Ricarica la pagina o verifica la connessione dati.";
+          bannerTxt.textContent = "Errore nel caricamento dei dati INAIL: " + (err && err.message ? err.message : err) + hint;
+        }
+      }
     }
-    const initHash = (window.location.hash || "").replace("#", "");
-    if (["overview","correlations","themes","pulse","mp"].includes(initHash)) {
-      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === initHash));
-      document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === "tab-" + initHash));
-    }
-    renderAll();
+    bootDashboard();
   </script>
   <script data-goatcounter="https://ping-safety-eng.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>

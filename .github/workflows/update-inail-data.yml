@@ -59,12 +59,12 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if git diff --quiet index.html data/metadata.json; then
+          if git diff --quiet index.html data/inail_data.json data/metadata.json; then
             echo "Nessuna variazione nei dati INAIL: nessun commit necessario."
           else
             RIL_SEM=$(python -c "import json; d=json.load(open('data/metadata.json')); print(d.get('ril_sem_inf','N/D'))")
             RIL_MEN=$(python -c "import json; d=json.load(open('data/metadata.json')); print(d.get('ril_men_inf','N/D'))")
-            git add index.html data/metadata.json
+            git add index.html data/inail_data.json data/metadata.json
             git commit -m "chore(data): auto-sync INAIL Open API (sem. ${RIL_SEM}, mens. ${RIL_MEN})"
             git push
           fi
