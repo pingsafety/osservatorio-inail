@@ -18,7 +18,7 @@ Dashboard interattiva **100% standalone (zero backend)** per l'esplorazione stat
 ## Anteprima della Dashboard
 
 ### 1. Panoramica, KPI Dinamici & Tendenze (Regressione Lineare OLS)
-Vista d'insieme con **7 filtri in cross-filtering istantaneo**, 8 preset tematici rapidi, 6 KPI dinamici (inclusa *Durata Media Assenza* in evidenza), banner di *Insight automatici*, serie storica 2020–2024 con **retta di tendenza OLS** ed evoluzione dei tassi strutturali (*Quota Estero %* e *Menomazione Permanente %*).
+Vista d'insieme con **7 filtri in cross-filtering istantaneo**, 8 preset tematici rapidi, 6 KPI dinamici (inclusa *Durata Media Assenza* in evidenza), banner di *Insight automatici*, serie storica **2014–2025** con **retta di tendenza OLS**, confronto Top 12 ATECO con legenda cromatica esplicita ed evoluzione dei tassi strutturali (*Quota Estero %* e *Menomazione Permanente %*).
 
 ![Panoramica e Tendenze INAIL](docs/screenshots/01_panoramica_tendenze.png)
 
@@ -33,7 +33,7 @@ Correlazione dinamica tra i **13 ambiti tecnici di adeguamento industriale** (fu
 ![Matrice 13 Ambiti Tecnici di Messa in Sicurezza](docs/screenshots/03_matrice_13_ambiti_sicurezza.png)
 
 ### 4. Malattie Professionali · Focus Tema 10 (Rumore & Ipoacusia ICD-10 `H83.3`)
-Scheda dedicata ai **321.703 microdati INAIL Malattie Professionali** (2020–2024) + polso congiunturale ottobre 2026, con isolamento dell'**ipoacusia / trauma acustico da rumore (`H83.3` / Agente Causale Rumore)**, confronto tra i 7 gruppi ICD-10, ripartizione per settore produttivo e regione, ed esportazione CSV dedicata.
+Scheda dedicata ai **775.152 microdati INAIL Malattie Professionali (2014–2025)** + polso congiunturale ottobre 2026, con isolamento dell'**ipoacusia / trauma acustico da rumore (`H83.3` / Agente Causale Rumore)**, confronto tra i 7 gruppi ICD-10, ripartizione per settore produttivo e regione, ed esportazione CSV dedicata.
 
 ![Malattie Professionali e Ipoacusia da Rumore](docs/screenshots/04_malattie_professionali_rumore.png)
 
@@ -75,6 +75,7 @@ Nel perimetro **Industria Core (ATECO `B–F`)**, Gestione *Industria e Servizi*
 | **Nazionalità** | `Tutti`, `Nati in Italia`, `Nati all'estero` | Supporto diretto al **Tema 9 (Cartellonistica UNI EN ISO 7010)** e **Tema 2 (CLP-GHS)** |
 | **Territorio** | `Tutta Italia`, 5 macro-aree o singola Regione (20 regioni) | Analisi locale per priorità operative e territoriali |
 | **Deep-link & Export** | URL hash (`#overview`, `#correlations`, `#themes`, `#pulse`, `#mp`) + **Esporta CSV** | Condivisione diretta per singola scheda ed esportazione Excel-ready (UTF-8 BOM, separatore `;`) |
+| **Accessibilità & UI/UX** | Design system **UI/UX Pro Max** & **WCAG 2.2 AA** | Iconografia SVG vettoriale, tipografia `Plus Jakarta Sans` + `Inter` + `tabular-nums`, navigazione tastiera (`skip-link`, tablist ARIA, `focus-visible`), `prefers-reduced-motion`, validazione inline del form e touch target ≥ 44px su mobile / iOS |
 | **Form Osservazioni** | Modulo integrato in calce alla dashboard (`#osservazioni`) | Invio diretto a `ping.safety.eng@gmail.com` (via FormSubmit su GitHub Pages + fallback automatico `mailto:` in locale) con allegato opzionale dei filtri e KPI attivi |
 
 ---
@@ -93,22 +94,24 @@ La piattaforma si mantiene **costantemente aggiornata in automatico** grazie a u
 
 ## Utilizzo e Pubblicazione
 
-La dashboard è interamente autocontenuta in **`index.html`** (~3,5 MB non compressi / ~550 KB gzip su GitHub Pages) grazie a due cubi OLAP bit-packed incorporati lato client (**111.650 celle** esatte per i **7.502.042 infortuni 2014–2025** + **27.785 celle** per le **775.152 malattie professionali 2014–2025** — tempi di ricalcolo < 8 ms su browser moderni):
+La dashboard utilizza un'architettura leggera ottimizzata anche per **iOS Safari / mobile** (zero backend): **`index.html`** (~156 KB) carica in modo asincrono il bundle dati compatto **`data/inail_data.json`** con due cubi OLAP in array piatti numerici (**111.650 celle** esatte per i **7.502.042 infortuni 2014–2025** + **27.785 celle** per le **775.152 malattie professionali 2014–2025** — tempi di ricalcolo < 8 ms su browser desktop e mobile):
 
-1. **Uso locale immediato:** scarica il repository e apri `index.html` con un doppio click in Chrome, Edge, Firefox o Safari (nessun server o dipendenza richiesta).
-2. **Pubblicazione su GitHub Pages:** attiva **Settings → Pages → Deploy from a branch (`main` / `/root`)** per ottenere una versione web live e auto-aggiornante.
+1. **Uso live su GitHub Pages:** visita direttamente [pingsafety.github.io/osservatorio-inail](https://pingsafety.github.io/osservatorio-inail/) (desktop e mobile).
+2. **Uso locale:** esegui un server HTTP locale nella cartella del repository (es. `python -m http.server 8000`) e apri `http://localhost:8000/`.
+3. **Pubblicazione su GitHub Pages:** attiva **Settings → Pages → Deploy from a branch (`main` / `/root`)** per ottenere una versione web live e auto-aggiornante.
 
 ### Struttura del Repository
 
 ```text
 .
-├── index.html                           # Dashboard interattiva standalone 2014-2025 (compilata automaticamente)
+├── index.html                           # Dashboard interattiva leggera ~156 KB (UI/UX Pro Max · WCAG 2.2)
 ├── dashboard_inail_sicurezza.html       # Redirect leggero verso index.html (retrocompatibilità)
 ├── src/
 │   └── dashboard_template.html          # Template sorgente dinamico HTML/CSS/JS
 ├── scripts/
 │   └── update_inail_data.py             # Pipeline zero-dipendenze INAIL Open API + merge storico 2014-2020
 ├── data/
+│   ├── inail_data.json                  # Bundle dati OLAP flat-array caricato via fetch() (iOS-safe)
 │   ├── archive_2014_2020.json.gz        # Archivio storico consolidato 2014-2020 (compresso)
 │   └── metadata.json                    # Tracciamento date di rilevazione e statistiche ultimo sync
 ├── .github/workflows/

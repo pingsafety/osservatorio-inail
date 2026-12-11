@@ -2,11 +2,12 @@
 <html lang="it">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#002D5C" />
   <title>Osservatorio Open Data INAIL · Messa in Sicurezza nei Luoghi di Lavoro</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js" onerror="var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js';document.head.appendChild(s);"></script>
   <style>
     :root {
@@ -18,8 +19,8 @@
       --emerald: #059669;
       --indigo: #4F46E5;
       --slate-900: #0F172A;
-      --slate-700: #334155;
-      --slate-500: #64748B;
+      --slate-700: #1E293B;
+      --slate-500: #475569;
       --slate-300: #CBD5E1;
       --slate-200: #E2E8F0;
       --slate-100: #F1F5F9;
@@ -55,17 +56,19 @@
     .header-inner {
       max-width: 1480px;
       margin: 0 auto;
-      padding: 12px 24px;
+      padding: 10px 24px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 20px;
+      gap: 14px;
       flex-wrap: wrap;
     }
     .brand-group {
       display: flex;
       align-items: center;
-      gap: 18px;
+      gap: 14px;
+      min-width: 0;
+      flex: 1 1 540px;
     }
     .logo-link {
       display: inline-flex;
@@ -79,8 +82,7 @@
     }
     .logo-link:hover {
       background: var(--inail-sky);
-      border-color: #BFDBFE;
-      transform: translateY(-1px);
+      border-color: #93C5FD;
     }
     .logo-link img {
       height: 40px;
@@ -102,22 +104,24 @@
       height: 44px;
       background: var(--slate-200);
     }
+    .title-block { min-width: 0; }
     .title-block h1 {
-      font-size: 18px;
+      font-size: 17px;
       font-weight: 800;
       color: var(--inail-navy);
       letter-spacing: -0.02em;
     }
     .title-block p {
-      font-size: 12px;
+      font-size: 11.5px;
       color: var(--slate-500);
       margin-top: 2px;
     }
     .header-actions {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       flex-wrap: wrap;
+      flex-shrink: 0;
     }
     .badge-live {
       background: #ECFDF5;
@@ -256,6 +260,8 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 4px 8px;
       font-size: 11px;
       font-weight: 700;
       text-transform: uppercase;
@@ -270,6 +276,7 @@
       cursor: pointer;
       text-transform: none;
       letter-spacing: 0;
+      white-space: nowrap;
     }
     .fg-mini-action:hover { text-decoration: underline; }
     .pill-group {
@@ -945,42 +952,193 @@
     @media (max-width: 360px) {
       .kpi-grid { grid-template-columns: 1fr; }
     }
+
+    /* === UI/UX PRO MAX DESIGN SYSTEM UPGRADES === */
+    :root {
+      --font-heading: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --ease-out: cubic-bezier(0.2, 0, 0, 1);
+      --focus-ring: 0 0 0 3px rgba(11, 94, 215, 0.32);
+      --shadow-card: 0 1px 3px rgba(15,23,42,0.05), 0 1px 2px rgba(15,23,42,0.04);
+      --shadow-card-hover: 0 6px 18px rgba(15,23,42,0.08);
+    }
+    body {
+      background: #F4F7FA;
+      padding-left: env(safe-area-inset-left);
+      padding-right: env(safe-area-inset-right);
+    }
+    h1, h2, h3, .card-title, .kpi-value {
+      font-family: var(--font-heading);
+    }
+    h1, h2, .card-title { text-wrap: balance; }
+    .mono, .kpi-value, table.data-table td, .heatmap-cell {
+      font-variant-numeric: tabular-nums;
+    }
+    .ico {
+      display: inline-block;
+      vertical-align: -0.18em;
+      flex-shrink: 0;
+    }
+    .ico-shrink { flex-shrink: 0; margin-top: 2px; }
+    @keyframes spin360 { to { transform: rotate(360deg); } }
+    .ico-spin { animation: spin360 0.85s linear infinite; }
+
+    /* Skip Link (WCAG 2.2 AA) */
+    .skip-link {
+      position: absolute;
+      top: -60px;
+      left: 16px;
+      z-index: 100;
+      background: var(--inail-navy);
+      color: var(--white);
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+      box-shadow: var(--shadow-md);
+      transition: top 0.15s var(--ease-out);
+    }
+    .skip-link:focus { top: 10px; outline: 3px solid #FBBF24; outline-offset: 2px; }
+
+    /* Visible High-Contrast Focus States (WCAG 2.2 AA/AAA) + Focus Not Obscured */
+    button, a, select, input, textarea, [tabindex] {
+      touch-action: manipulation;
+      scroll-margin-top: 108px;
+    }
+    button:focus-visible, a:focus-visible, select:focus-visible,
+    input:focus-visible, textarea:focus-visible, .heatmap-cell:focus-visible {
+      outline: 3px solid var(--inail-blue);
+      outline-offset: 2px;
+      box-shadow: var(--focus-ring);
+    }
+
+    /* Stable Press & Hover Feedback */
+    .btn, .pill, .preset-btn, .tab-btn, .theme-btn, .ateco-trigger, .mobile-filter-toggle {
+      transition: background-color 0.14s var(--ease-out), border-color 0.14s var(--ease-out), color 0.14s var(--ease-out), box-shadow 0.14s var(--ease-out);
+    }
+    .btn:active, .pill:active, .preset-btn:active, .theme-btn:active {
+      filter: brightness(0.95);
+    }
+    .card, .filter-card, .kpi-card, .feedback-card {
+      box-shadow: var(--shadow-card);
+    }
+    .kpi-card {
+      transition: border-color 0.16s var(--ease-out), box-shadow 0.16s var(--ease-out);
+    }
+    .kpi-card:hover {
+      border-color: #CBD5E1;
+      box-shadow: var(--shadow-card-hover);
+    }
+
+    /* Semantic Chart Color Legend (color-not-only a11y) */
+    .chart-legend-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 14px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--slate-500);
+      margin-bottom: 10px;
+    }
+    .cl-item { display: inline-flex; align-items: center; gap: 5px; }
+    .cl-dot { width: 9px; height: 9px; border-radius: 3px; display: inline-block; }
+
+    /* Inline Form Validation (UI UX Pro Max §8 Form UX) */
+    .fb-field input.is-invalid, .fb-field textarea.is-invalid {
+      border-color: var(--risk-red);
+      background: #FEF2F2;
+    }
+    .fb-err-msg {
+      display: none;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #B91C1C;
+      margin-top: 4px;
+    }
+    .fb-err-msg.show { display: block; }
+
+    /* Loading Banner Polish + Skeleton */
+    .load-banner {
+      background: #EFF6FF;
+      border: 1px solid #BFDBFE;
+      border-left: 4px solid var(--inail-blue);
+      border-radius: 10px;
+      padding: 12px 16px;
+      margin-bottom: 14px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #1E3A8A;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Touch Targets & Safe Area on Mobile (Apple HIG >= 44px) */
+    @media (max-width: 640px) {
+      .btn, .mobile-filter-toggle, .ateco-trigger, select.f-select {
+        min-height: 44px;
+      }
+      .pill, .preset-btn {
+        min-height: 36px;
+        padding: 6px 11px;
+      }
+      .tab-btn {
+        min-height: 44px;
+        display: inline-flex;
+        align-items: center;
+      }
+      .pill-group { gap: 8px; }
+      footer {
+        padding-bottom: calc(28px + env(safe-area-inset-bottom));
+      }
+    }
+
+    /* Respect Reduced Motion (WCAG 2.2 / Apple Reduced Motion) */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
   </style>
 </head>
 <body>
-  <div class="tricolor-bar"></div>
+  <a href="#main-content" class="skip-link">Salta al contenuto principale</a>
+  <div class="tricolor-bar" aria-hidden="true"></div>
   <header>
     <div class="header-inner">
       <div class="brand-group">
         <a class="logo-link" href="https://dati.inail.it/portale/it/gli-open-data-inail/dati-storici/infortuni-sul-lavoro.html?page=1" target="_blank" rel="noopener noreferrer" title="Fonte dati: apri il portale ufficiale Open Data Storici INAIL">
           <img src="https://dati.inail.it/etc.clientlibs/alma-inail-hub-foundation/clientlibs/clientlib-base/resources/img/logo-inail.svg" alt="Fonte dati: Open Data Storici INAIL" />
-          <span class="logo-caption">Fonte dati: Open Data INAIL ↗</span>
+          <span class="logo-caption">Fonte dati: Open Data INAIL <svg class="ico" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg></span>
         </a>
         <div class="brand-divider"></div>
         <div class="title-block">
           <div class="title-row">
             <h1>Osservatorio su Open Data INAIL · Messa in Sicurezza Industriale</h1>
-            <span class="badge-indep">Elaborazione indipendente · Consulente Sicurezza Industriale</span>
+            <span class="badge-indep"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg> Elaborazione indipendente · Consulente Sicurezza Industriale</span>
           </div>
           <p><span id="headerMetaLine">Rielaborazione indipendente su Open Data pubblici INAIL · Aggiornamento automatico via Open API INAIL</span> · <strong>Non prodotta da INAIL</strong></p>
         </div>
       </div>
       <div class="header-actions">
         <span class="badge-live" id="badgeLiveRecords"><span class="dot"></span> Open API INAIL Live</span>
-        <button class="btn" id="btnReset" title="Ripristina i filtri predefiniti (Industria Core B–F)">↺ Reset Filtri</button>
-        <button class="btn btn-primary" id="btnExport">⬇ Esporta CSV filtrato</button>
+        <button class="btn" id="btnReset" title="Ripristina i filtri predefiniti (Industria Core B–F)"><svg class="ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg> Reset Filtri</button>
+        <button class="btn btn-primary" id="btnExport"><svg class="ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg> Esporta CSV filtrato</button>
       </div>
     </div>
   </header>
 
-  <main class="container">
-    <div id="dataLoadBanner" style="background:#EFF6FF;border:1px solid #BFDBFE;border-left:4px solid #0B5ED7;border-radius:10px;padding:12px 16px;margin-bottom:14px;font-size:12.5px;color:#1E3A8A;display:flex;align-items:center;gap:10px;">
-      <span>⏳</span><span id="dataLoadText">Caricamento microdati Open Data INAIL (2014–2025)...</span>
+  <main class="container" id="main-content" tabindex="-1">
+    <div id="dataLoadBanner" class="load-banner" role="status" aria-live="polite">
+      <svg class="ico ico-spin" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg><span id="dataLoadText">Caricamento microdati Open Data INAIL (2014–2025)...</span>
     </div>
     <div class="disclaimer-strip" role="note">
-      <div>
+      <div style="display:flex;align-items:flex-start;gap:10px;"><svg class="ico ico-shrink" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg><div>
         <strong>Nota di indipendenza:</strong> questa dashboard è un'elaborazione indipendente realizzata da un <strong>Consulente di Sicurezza Industriale</strong> su dati aperti pubblici (Open Data INAIL, licenza IODL v2.0). <strong>Non è un sito né uno strumento ufficiale prodotto da INAIL</strong>: il logo INAIL in intestazione ha il solo scopo di attribuire e collegare la fonte ufficiale dei dati.
-      </div>
+      </div></div>
     </div>
 
     <!-- FILTER PANEL -->
@@ -998,16 +1156,16 @@
       </div>
 
       <button type="button" class="mobile-filter-toggle" id="btnMobileFilters" aria-expanded="false">
-        <span>Filtri avanzati (Periodo, ATECO, Età, Tipologia, Territorio)</span>
-        <span id="mobileFilterIcon">Mostra ▾</span>
+        <span style="display:inline-flex;align-items:center;gap:7px;"><svg class="ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg> Filtri avanzati (Periodo, ATECO, Età, Tipologia, Territorio)</span>
+        <span id="mobileFilterIcon">Mostra</span>
       </button>
       <div class="filters-collapsible" id="filtersCollapsible">
       <div class="filters-grid">
         <!-- 1. Periodo -->
         <div class="filter-group">
           <label class="fg-title">
-            <span>1. Periodo (Anno)</span>
-            <span style="display:flex;gap:8px;"><span class="fg-mini-action" id="btnYearsLast5">Ultimi 5 anni</span><span class="fg-mini-action" id="btnYearsPreCovid">2014–19</span><span class="fg-mini-action" id="btnYearsAll">Tutti</span></span>
+            <span>1. Periodo</span>
+            <span style="display:flex;gap:7px;flex-wrap:nowrap;"><span class="fg-mini-action" id="btnYearsLast5">Ultimi 5</span><span class="fg-mini-action" id="btnYearsPreCovid">2014–19</span><span class="fg-mini-action" id="btnYearsAll">Tutti</span></span>
           </label>
           <div class="pill-group" id="filterYears"></div>
         </div>
@@ -1019,9 +1177,9 @@
             <span class="fg-mini-action" id="btnAtecoAll">Tutti</span>
           </label>
           <div class="ateco-wrapper">
-            <button type="button" class="ateco-trigger" id="atecoTrigger">
+            <button type="button" class="ateco-trigger" id="atecoTrigger" aria-haspopup="listbox" aria-expanded="false">
               <span id="atecoSummary">Industria Core (23 codici)</span>
-              <span>▾</span>
+              <svg class="ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
             </button>
             <div class="ateco-popover" id="atecoPopover">
               <input type="text" class="ateco-search" id="atecoSearch" placeholder="Cerca codice o descrizione (es. C 33, Chimica, F 43)..." />
@@ -1134,18 +1292,18 @@
     </section>
 
     <!-- TABS -->
-    <nav class="tabs-bar">
-      <button class="tab-btn active" data-tab="overview">1. Panoramica &amp; Tendenze</button>
-      <button class="tab-btn" data-tab="correlations">2. Correlazioni &amp; Statistica</button>
-      <button class="tab-btn" data-tab="themes">3. Matrice 13 Ambiti Sicurezza</button>
-      <button class="tab-btn" data-tab="pulse" id="tabBtnPulse">4. Polso Congiunturale &amp; Tabella</button>
-      <button class="tab-btn" data-tab="mp" style="color:#B45309">5. Malattie Prof. · Tema 10 Rumore</button>
-    </nav>
+    <div class="tabs-bar" role="tablist" aria-label="Sezioni della dashboard">
+      <button class="tab-btn active" role="tab" aria-selected="true" aria-controls="tab-overview" id="tbtn-overview" data-tab="overview">1. Panoramica &amp; Tendenze</button>
+      <button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-correlations" id="tbtn-correlations" data-tab="correlations">2. Correlazioni &amp; Statistica</button>
+      <button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-themes" id="tbtn-themes" data-tab="themes">3. Matrice 13 Ambiti Sicurezza</button>
+      <button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-pulse" id="tabBtnPulse" data-tab="pulse">4. Polso Congiunturale &amp; Tabella</button>
+      <button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-mp" id="tbtn-mp" data-tab="mp" style="color:#9A3412">5. Malattie Prof. · Tema 10 Rumore</button>
+    </div>
 
     <!-- TAB 1: PANORAMICA & TENDENZE -->
-    <section class="tab-panel active" id="tab-overview">
+    <section class="tab-panel active" id="tab-overview" role="tabpanel" aria-labelledby="tbtn-overview">
       <div class="insight-banner">
-        <h3>Sintesi automatica · Tendenze e segnali chiave sul perimetro filtrato</h3>
+        <h2 style="font-size:12px;text-transform:uppercase;letter-spacing:0.07em;color:#93C5FD;margin-bottom:8px;">Sintesi automatica · Tendenze e segnali chiave sul perimetro filtrato</h2>
         <ul class="insight-list" id="autoInsights"></ul>
       </div>
 
@@ -1158,7 +1316,7 @@
             </div>
             <span class="tag tag-blue mono" id="trendSlopeBadge">Slope: —</span>
           </div>
-          <div class="chart-box"><canvas id="chartTrend"></canvas></div>
+          <div class="chart-box"><canvas id="chartTrend" role="img" aria-label="Serie storica annuale con retta di tendenza lineare OLS ed esiti mortali"></canvas></div>
         </div>
 
         <div class="card">
@@ -1168,7 +1326,7 @@
               <div class="card-sub">Evoluzione annua della quota lavoratori nati all'estero (Tema 9 ISO 7010) e del tasso di menomazione</div>
             </div>
           </div>
-          <div class="chart-box"><canvas id="chartStructural"></canvas></div>
+          <div class="chart-box"><canvas id="chartStructural" role="img" aria-label="Andamento annuo quota lavoratori nati all estero e tasso menomazione permanente"></canvas></div>
         </div>
       </div>
 
@@ -1180,7 +1338,7 @@
               <div class="card-sub">Ordinati per metrica attiva; il colore evidenzia il livello di gravità (rosso = permanenza ≥12% o letalità ≥2,5‰)</div>
             </div>
           </div>
-          <div class="chart-box tall"><canvas id="chartAteco"></canvas></div>
+          <div class="chart-legend-strip"><span class="cl-item"><span class="cl-dot" style="background:#DC2626"></span>Alta gravità (perm. ≥12% o letalità ≥2,5‰)</span><span class="cl-item"><span class="cl-dot" style="background:#D97706"></span>Gravità medio-alta (perm. 8–12%)</span><span class="cl-item"><span class="cl-dot" style="background:#0B5ED7"></span>Gravità standard (&lt;8%)</span></div><div class="chart-box tall"><canvas id="chartAteco" role="img" aria-label="Grafico a barre dei primi 12 codici ATECO per volume e gravità"></canvas></div>
         </div>
 
         <div class="card">
@@ -1190,7 +1348,7 @@
               <div class="card-sub">Correlazione diretta tra invecchiamento della forza lavoro, gravità degli esiti e giorni di assenza</div>
             </div>
           </div>
-          <div class="chart-box tall"><canvas id="chartAge"></canvas></div>
+          <div class="chart-box tall"><canvas id="chartAge" role="img" aria-label="Profilo infortuni per fascia di età con tasso di menomazione permanente in primo piano"></canvas></div>
         </div>
       </div>
 
@@ -1202,7 +1360,7 @@
               <div class="card-sub">Concentrazione geografica sul perimetro filtrato (con dettaglio mortali e quota esteri nel tooltip)</div>
             </div>
           </div>
-          <div class="chart-box"><canvas id="chartRegion"></canvas></div>
+          <div class="chart-box"><canvas id="chartRegion" role="img" aria-label="Distribuzione territoriale delle prime 12 regioni"></canvas></div>
         </div>
 
         <div class="card">
@@ -1212,13 +1370,13 @@
               <div class="card-sub">Ripartizione tra inabilità temporanea, menomazione in capitale (6–15%), rendita grave (≥16%) e mortali</div>
             </div>
           </div>
-          <div class="chart-box"><canvas id="chartOutcome"></canvas></div>
+          <div class="chart-box"><canvas id="chartOutcome" role="img" aria-label="Composizione degli esiti accertati per tipologia di indennizzo"></canvas></div>
         </div>
       </div>
     </section>
 
     <!-- TAB 2: CORRELAZIONI & ANALISI STATISTICA -->
-    <section class="tab-panel" id="tab-correlations">
+    <section class="tab-panel" id="tab-correlations" role="tabpanel" aria-labelledby="tbtn-correlations">
       <div class="card" style="margin-bottom:18px;">
         <div class="card-header">
           <div>
@@ -1259,7 +1417,7 @@
           </label>
         </div>
 
-        <div class="chart-box tall"><canvas id="chartScatter"></canvas></div>
+        <div class="chart-box tall"><canvas id="chartScatter" role="img" aria-label="Grafico a bolle di correlazione inter-settoriale con regressione lineare"></canvas></div>
 
         <div class="corr-stats-box" id="corrStatsBox"></div>
       </div>
@@ -1282,13 +1440,13 @@
               <div class="card-sub">Confronto live tra durata media assenza (gg) e tasso di permanenza (%) nelle 6 fasce d'età sul perimetro attivo</div>
             </div>
           </div>
-          <div class="chart-box"><canvas id="chartAgeCorr"></canvas></div>
+          <div class="chart-box"><canvas id="chartAgeCorr" role="img" aria-label="Correlazione tra età, durata media assenza e tasso di permanenza"></canvas></div>
         </div>
       </div>
     </section>
 
     <!-- TAB 3: MATRICE 13 AMBITI DI MESSA IN SICUREZZA -->
-    <section class="tab-panel" id="tab-themes">
+    <section class="tab-panel" id="tab-themes" role="tabpanel" aria-labelledby="tbtn-themes">
       <div class="card" style="margin-bottom:18px;">
         <div class="card-header">
           <div>
@@ -1324,12 +1482,12 @@
             <div class="card-sub">Aggiornato live su Periodo, Modalità e Nazionalità · Cattura l'attività reale svolta anche da imprese terze/manutentori</div>
           </div>
         </div>
-        <div class="chart-box"><canvas id="chartGG"></canvas></div>
+        <div class="chart-box"><canvas id="chartGG" role="img" aria-label="Confronto Grandi Gruppi Tariffari INAIL per volume e letalità"></canvas></div>
       </div>
     </section>
 
     <!-- TAB 4: POLSO 2026 & TABELLA COMPLETA -->
-    <section class="tab-panel" id="tab-pulse">
+    <section class="tab-panel" id="tab-pulse" role="tabpanel" aria-labelledby="tabBtnPulse">
       <div class="card" style="margin-bottom:18px;">
         <div class="card-header">
           <div>
@@ -1338,7 +1496,7 @@
           </div>
           <span class="tag tag-red" id="pulseRilBadge">Ril. —</span>
         </div>
-        <div class="chart-box tall"><canvas id="chartPulse"></canvas></div>
+        <div class="chart-box tall"><canvas id="chartPulse" role="img" aria-label="Variazioni percentuali congiunturali anno corrente rispetto anno precedente"></canvas></div>
       </div>
 
       <div class="card">
@@ -1372,7 +1530,7 @@
     </section>
 
     <!-- TAB 5: MALATTIE PROFESSIONALI · TEMA 10 RUMORE & IPOACUSIA -->
-    <section class="tab-panel" id="tab-mp">
+    <section class="tab-panel" id="tab-mp" role="tabpanel" aria-labelledby="tbtn-mp">
       <div class="filter-card" style="border-left:4px solid var(--safety-amber); margin-bottom:18px;">
         <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; margin-bottom:12px;">
           <div>
@@ -1382,8 +1540,8 @@
             </div>
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <a class="btn" href="https://dati.inail.it/portale/it/gli-open-data-inail/dati-storici/malattie-professionali.html?page=1" target="_blank" rel="noopener noreferrer">Fonte Open Data Malattie Prof. ↗</a>
-            <button class="btn btn-primary" id="btnExportMP">⬇ Esporta CSV Malattie Prof.</button>
+            <a class="btn" href="https://dati.inail.it/portale/it/gli-open-data-inail/dati-storici/malattie-professionali.html?page=1" target="_blank" rel="noopener noreferrer">Fonte Open Data Malattie Prof. <svg class="ico" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg></a>
+            <button class="btn btn-primary" id="btnExportMP"><svg class="ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg> Esporta CSV Malattie Prof.</button>
           </div>
         </div>
 
@@ -1449,7 +1607,7 @@
       </div>
 
       <div class="insight-banner" style="background: linear-gradient(135deg, #78350F 0%, #B45309 100%);">
-        <h3 style="color:#FDE68A;">Evidenze chiave per il Tema 10 · Esposizione al Rumore (D.Lgs. 81/08 Tit. VIII Capo II · UNI EN 458 / EN 352 · Otoprotettori su misura)</h3>
+        <h2 style="font-size:12px;text-transform:uppercase;letter-spacing:0.07em;color:#FDE68A;margin-bottom:8px;">Evidenze chiave per il Tema 10 · Esposizione al Rumore (D.Lgs. 81/08 Tit. VIII Capo II · UNI EN 458 / EN 352 · Otoprotettori su misura)</h2>
         <ul class="insight-list" id="mpAutoInsights"></ul>
       </div>
 
@@ -1554,11 +1712,13 @@
         <div class="feedback-grid">
           <div class="fb-field">
             <label for="obsName">Nome e Cognome / Azienda *</label>
-            <input type="text" id="obsName" name="name" placeholder="es. Ing. Mario Rossi · Azienda S.p.A." required />
+            <input type="text" id="obsName" name="name" autocomplete="name" placeholder="es. Ing. Mario Rossi · Azienda S.p.A." aria-describedby="errObsName" required />
+            <span class="fb-err-msg" id="errObsName">Inserisci il tuo nome o la tua azienda.</span>
           </div>
           <div class="fb-field">
             <label for="obsEmail">Email di contatto *</label>
-            <input type="email" id="obsEmail" name="email" placeholder="es. nome@azienda.it" required />
+            <input type="email" id="obsEmail" name="email" autocomplete="email" placeholder="es. nome@azienda.it" aria-describedby="errObsEmail" required />
+            <span class="fb-err-msg" id="errObsEmail">Inserisci un indirizzo email valido (es. nome@azienda.it).</span>
           </div>
           <div class="fb-field">
             <label for="obsTopic">Ambito osservazione</label>
@@ -1572,7 +1732,8 @@
           </div>
           <div class="fb-field fb-full">
             <label for="obsMsg">Osservazioni / Messaggio *</label>
-            <textarea id="obsMsg" name="message" placeholder="Descrivi l'osservazione, l'eventuale codice ATECO/regione di interesse o la richiesta di approfondimento..." required></textarea>
+            <textarea id="obsMsg" name="message" placeholder="Descrivi l'osservazione, l'eventuale codice ATECO/regione di interesse o la richiesta di approfondimento..." aria-describedby="errObsMsg" required></textarea>
+            <span class="fb-err-msg" id="errObsMsg">Inserisci il testo dell'osservazione (almeno 5 caratteri).</span>
           </div>
         </div>
 
@@ -1582,8 +1743,8 @@
             Allega automaticamente il contesto filtri e KPI attualmente visualizzati nella dashboard
           </label>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button type="button" class="btn" id="btnObsMailto" title="Apri il client email predefinito con il messaggio già compilato">↗ Apri client email</button>
-            <button type="submit" class="btn btn-primary" id="btnObsSubmit">✉ Invia Osservazione</button>
+            <button type="button" class="btn" id="btnObsMailto" title="Apri il client email predefinito con il messaggio già compilato"><svg class="ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg> Apri client email</button>
+            <button type="submit" class="btn btn-primary" id="btnObsSubmit"><svg class="ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg> Invia Osservazione</button>
           </div>
         </div>
         <div class="fb-status" id="obsStatus" role="status" aria-live="polite"></div>
@@ -1789,7 +1950,18 @@
       return d > 0 ? (sign + intPart + "," + parts[1]) : (sign + intPart);
     }
 
-    // CHART INSTANCES
+    // CHART INSTANCES + UI/UX Pro Max Chart.js Defaults (accessible tooltips + reduced motion)
+    const PREFERS_REDUCED_MOTION = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (typeof Chart !== "undefined") {
+      Chart.defaults.font.family = "'Inter', -apple-system, BlinkMacSystemFont, sans-serif";
+      Chart.defaults.color = "#334155";
+      Chart.defaults.plugins.tooltip.backgroundColor = "rgba(15, 23, 42, 0.94)";
+      Chart.defaults.plugins.tooltip.padding = 11;
+      Chart.defaults.plugins.tooltip.cornerRadius = 8;
+      Chart.defaults.plugins.tooltip.titleFont = { family: "'Plus Jakarta Sans', sans-serif", size: 12.5, weight: "700" };
+      Chart.defaults.plugins.tooltip.bodyFont = { family: "'Inter', sans-serif", size: 12 };
+      if (PREFERS_REDUCED_MOTION) Chart.defaults.animation = false;
+    }
     const charts = {};
     function makeChart(id, config) {
       if (typeof Chart === "undefined") return;
@@ -1896,12 +2068,26 @@
         };
         al.appendChild(lbl);
       });
-      document.getElementById("atecoTrigger").onclick = e => {
+      const atecoTrig = document.getElementById("atecoTrigger");
+      const atecoPop  = document.getElementById("atecoPopover");
+      function closeAtecoPop() {
+        atecoPop.classList.remove("open");
+        atecoTrig.setAttribute("aria-expanded", "false");
+      }
+      atecoTrig.onclick = e => {
         e.stopPropagation();
-        document.getElementById("atecoPopover").classList.toggle("open");
+        const isOpen = atecoPop.classList.toggle("open");
+        atecoTrig.setAttribute("aria-expanded", String(isOpen));
+        if (isOpen) document.getElementById("atecoSearch").focus();
       };
       document.addEventListener("click", e => {
-        if (!e.target.closest(".ateco-wrapper")) document.getElementById("atecoPopover").classList.remove("open");
+        if (!e.target.closest(".ateco-wrapper")) closeAtecoPop();
+      });
+      document.addEventListener("keydown", e => {
+        if (e.key === "Escape" && atecoPop.classList.contains("open")) {
+          closeAtecoPop();
+          atecoTrig.focus();
+        }
       });
       document.getElementById("atecoSearch").oninput = e => {
         const q = e.target.value.toLowerCase().trim();
@@ -1958,15 +2144,24 @@
       };
       document.getElementById("btnExport").onclick = exportCurrentCSV;
 
-      // Tabs
-      document.querySelectorAll(".tab-btn").forEach(btn => {
-        btn.onclick = () => {
-          document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-          document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
-          btn.classList.add("active");
-          document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
-          trackGC("tab/" + btn.dataset.tab, btn.textContent.trim());
-          renderAll();
+      // Tabs with full WCAG ARIA selection + keyboard ArrowLeft/ArrowRight navigation
+      const tabBtns = Array.from(document.querySelectorAll(".tab-btn"));
+      function activateTab(btn, shouldFocus) {
+        tabBtns.forEach(b => {
+          const isAct = b === btn;
+          b.classList.toggle("active", isAct);
+          b.setAttribute("aria-selected", String(isAct));
+        });
+        document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === "tab-" + btn.dataset.tab));
+        if (shouldFocus) btn.focus();
+        trackGC("tab/" + btn.dataset.tab, btn.textContent.trim());
+        renderAll();
+      }
+      tabBtns.forEach((btn, idx) => {
+        btn.onclick = () => activateTab(btn, false);
+        btn.onkeydown = e => {
+          if (e.key === "ArrowRight") { e.preventDefault(); activateTab(tabBtns[(idx + 1) % tabBtns.length], true); }
+          else if (e.key === "ArrowLeft") { e.preventDefault(); activateTab(tabBtns[(idx - 1 + tabBtns.length) % tabBtns.length], true); }
         };
       });
 
@@ -2029,11 +2224,11 @@
     }
 
     function syncFilterUI() {
-      document.querySelectorAll("#filterYears .pill").forEach(b => b.classList.toggle("active", state.years.has(Number(b.dataset.y))));
-      document.querySelectorAll("#filterAges .pill").forEach(b => b.classList.toggle("active", state.ages.has(Number(b.dataset.e))));
-      document.querySelectorAll("#filterMods .pill").forEach(b => b.classList.toggle("active", state.mods.has(Number(b.dataset.m))));
+      document.querySelectorAll("#filterYears .pill").forEach(b => { const a = state.years.has(Number(b.dataset.y)); b.classList.toggle("active", a); b.setAttribute("aria-pressed", String(a)); });
+      document.querySelectorAll("#filterAges .pill").forEach(b => { const a = state.ages.has(Number(b.dataset.e)); b.classList.toggle("active", a); b.setAttribute("aria-pressed", String(a)); });
+      document.querySelectorAll("#filterMods .pill").forEach(b => { const a = state.mods.has(Number(b.dataset.m)); b.classList.toggle("active", a); b.setAttribute("aria-pressed", String(a)); });
       document.querySelectorAll("#atecoList input").forEach(cb => cb.checked = state.ateco.has(Number(cb.value)));
-      document.querySelectorAll(".preset-btn").forEach(b => b.classList.toggle("active", b.dataset.preset === state.activePreset));
+      document.querySelectorAll(".preset-btn").forEach(b => { const a = b.dataset.preset === state.activePreset; b.classList.toggle("active", a); b.setAttribute("aria-pressed", String(a)); });
       document.getElementById("filterNat").value = state.nat;
       document.getElementById("filterGeo").value = state.geo;
       document.getElementById("filterMetric").value = state.metric;
@@ -2566,14 +2761,14 @@
           const alpha = Math.min(0.85, Math.abs(rVal) * 0.85);
           const bg = vx === vy ? "#F1F5F9" : (rVal >= 0 ? `rgba(220,38,38,${alpha.toFixed(2)})` : `rgba(11,94,215,${alpha.toFixed(2)})`);
           const fg = (vx !== vy && Math.abs(rVal) > 0.45) ? "#FFFFFF" : "#0F172A";
-          hm += `<td class="heatmap-cell" data-hx="${vx}" data-hy="${vy}" style="background:${bg};color:${fg}" title="Clicca per plottare ${VAR_META[vx].short} vs ${VAR_META[vy].short}">${rVal.toFixed(2)}</td>`;
+          hm += `<td class="heatmap-cell" tabindex="${vx===vy?-1:0}" role="button" aria-label="Correlazione ${VAR_META[vx].short} con ${VAR_META[vy].short}: r=${rVal.toFixed(2)}" data-hx="${vx}" data-hy="${vy}" style="background:${bg};color:${fg}" title="Clicca per plottare ${VAR_META[vx].short} vs ${VAR_META[vy].short}">${rVal.toFixed(2)}</td>`;
         });
         hm += `</tr>`;
       });
       hm += `</tbody></table>`;
       document.getElementById("heatmapContainer").innerHTML = hm;
       document.querySelectorAll(".heatmap-cell").forEach(td => {
-        td.onclick = () => {
+        const pickCell = () => {
           if (td.dataset.hx === td.dataset.hy) return;
           state.corrX = td.dataset.hx;
           state.corrY = td.dataset.hy;
@@ -2582,6 +2777,8 @@
           clearCorrPreset();
           renderCorrelations(lastAgg);
         };
+        td.onclick = pickCell;
+        td.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pickCell(); } };
       });
 
       // Age Correlation Dual Line
@@ -3130,8 +3327,16 @@
         const msg = document.getElementById("obsMsg").value.trim();
         const inc = document.getElementById("obsIncludeContext").checked;
 
-        if (!name || !email || !msg || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-          setObsStatus("err", "Compila correttamente Nome/Azienda, un indirizzo Email valido e il campo Osservazioni.");
+        const fName = document.getElementById("obsName"), fEmail = document.getElementById("obsEmail"), fMsg = document.getElementById("obsMsg");
+        const badName  = !name;
+        const badEmail = !email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+        const badMsg   = !msg || msg.length < 5;
+        fName.classList.toggle("is-invalid", badName);  fName.setAttribute("aria-invalid", String(badName));  document.getElementById("errObsName").classList.toggle("show", badName);
+        fEmail.classList.toggle("is-invalid", badEmail); fEmail.setAttribute("aria-invalid", String(badEmail)); document.getElementById("errObsEmail").classList.toggle("show", badEmail);
+        fMsg.classList.toggle("is-invalid", badMsg);    fMsg.setAttribute("aria-invalid", String(badMsg));    document.getElementById("errObsMsg").classList.toggle("show", badMsg);
+        if (badName || badEmail || badMsg) {
+          setObsStatus("err", "Verifica i campi evidenziati in rosso prima di inviare.");
+          (badName ? fName : (badEmail ? fEmail : fMsg)).focus();
           return;
         }
 
@@ -3144,7 +3349,7 @@
 
         const btn = document.getElementById("btnObsSubmit");
         btn.disabled = true;
-        btn.textContent = "Invio in corso...";
+        btn.innerHTML = '<svg class="ico ico-spin" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg> Invio in corso...';
         setObsStatus("info", "Invio dell'osservazione in corso...");
 
         const payload = {
@@ -3180,7 +3385,7 @@
           if (fl) fl.onclick = ev => { ev.preventDefault(); openObsMailto(name, email, topic, msg, inc); };
         } finally {
           btn.disabled = false;
-          btn.textContent = "✉ Invia Osservazione";
+          btn.innerHTML = '<svg class="ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg> Invia Osservazione';
         }
       };
     }
@@ -3237,7 +3442,7 @@
           btnMF.onclick = () => {
             const isOpen = boxMF.classList.toggle("open");
             btnMF.setAttribute("aria-expanded", String(isOpen));
-            document.getElementById("mobileFilterIcon").textContent = isOpen ? "Nascondi ▴" : "Mostra ▾";
+            document.getElementById("mobileFilterIcon").textContent = isOpen ? "Nascondi" : "Mostra";
           };
         }
         const initHash = (window.location.hash || "").replace("#", "");
